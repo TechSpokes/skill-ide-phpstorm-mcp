@@ -142,7 +142,7 @@ gh api repos/TechSpokes/skill-ide-phpstorm-mcp/rulesets
 
 ## Continuous Integration
 
-`.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and manual dispatch. It checks the skill and GitHub CLI discovery, builds the prepared version twice, compares the bytes, verifies the exact asset set and checks each ZIP independently. Review the installers and marketplace source in the CI artifacts for the reviewed commit.
+`.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and manual dispatch. It checks GitHub CLI discovery and installs the canonical skill into a fresh directory using `--from-local`. It verifies the installed instructions, activation fields, references, and recorded source path. CI also builds the prepared version twice, compares the bytes, verifies the exact asset set and checks each ZIP independently. Review the installers and marketplace source in the CI artifacts for the reviewed commit.
 
 ## Known IDE Inspection
 

@@ -36,6 +36,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: gh skill publish --dry-run
 
+      - name: Verify isolated GitHub CLI source install
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_root="$(mktemp -d)"
+          gh skill install ./skills/phpstorm-mcp phpstorm-mcp --from-local --dir "$install_root"
+          node scripts/verify-skill-install.mjs "$install_root" local
+
       - name: Package smoke test
         shell: bash
         run: |

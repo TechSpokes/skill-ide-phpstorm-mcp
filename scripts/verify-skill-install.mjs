@@ -1,5 +1,5 @@
 /**
- * Verifies installed GitHub CLI provenance and the skill's runtime contents.
+ * Verifies skill contents and the provenance written by GitHub CLI.
  * @since 2.0.0
  * @constraints Run from a checkout of the version expected in the isolated installation.
  */
@@ -10,11 +10,10 @@ import { readRelease, readRuntime, root, skillName, skillPath } from './lib/rele
 
 const repository = 'https://github.com/TechSpokes/skill-ide-phpstorm-mcp';
 const [installRoot, mode, requestedTag] = process.argv.slice(2);
-if (!installRoot || !['pinned', 'versionless'].includes(mode)) {
-  throw new Error('Usage: node scripts/verify-skill-install.mjs <install-root> <pinned|versionless> [tag]');
+if (!installRoot || !['local', 'pinned', 'versionless'].includes(mode)) {
+  throw new Error('Usage: node scripts/verify-skill-install.mjs <install-root> <local|pinned|versionless> [tag]');
 }
 const { tag } = readRelease(requestedTag);
-const expectedTree = execFileSync('git', ['rev-parse', `HEAD:${skillPath}`], { cwd: root, encoding: 'utf8' }).trim();
 const installed = path.resolve(installRoot, skillName);
 const actual = new Map();
 readInstalledDirectory(installed, '');
@@ -25,7 +24,14 @@ if (actual.size !== source.size) {
 }
 for (const [file, bytes] of source) {
   const installedBytes = actual.get(file);
-  if (!installedBytes || (file !== 'SKILL.md' && !installedBytes.equals(bytes))) {
+  if (!installedBytes) {
+    throw new Error(`Installed runtime file is missing: ${file}.`);
+  }
+  if (file === 'SKILL.md') {
+    continue;
+  }
+  const expectedBytes = mode === 'local' ? fs.readFileSync(path.join(root, skillPath, file)) : bytes;
+  if (!installedBytes.equals(expectedBytes)) {
     throw new Error(`Installed runtime differs from the source: ${file}.`);
   }
 }
@@ -36,24 +42,33 @@ if (installedEntry.body.trim() !== sourceEntry.body.trim()) {
   throw new Error('Installed SKILL.md instructions differ from the canonical content.');
 }
 
-const provenance = new Map([...installedEntry.frontmatter.matchAll(/^ +((?:github-)[a-z-]+):\s*([^\n]+)$/gm)]
-  .map(([, key, value]) => [key, value.trim().replace(/^['"]|['"]$/g, '')]));
-const expected = new Map([
-  ['github-repo', repository],
-  ['github-ref', `refs/tags/${tag}`],
-  ['github-path', skillPath],
-  ['github-tree-sha', expectedTree],
-  ['github-pinned', mode === 'pinned' ? `refs/tags/${tag}` : undefined]
-]);
 for (const field of ['name', 'description', 'license']) {
   const expectedValue = readField(sourceEntry.frontmatter, field);
   if (!expectedValue || readField(installedEntry.frontmatter, field) !== expectedValue) {
     throw new Error(`Installed frontmatter field ${field} differs from the canonical source.`);
   }
 }
-for (const [key, value] of expected) {
-  if (provenance.get(key) !== value) {
-    throw new Error(`Installed ${key} did not match the requested installation.`);
+
+const provenance = new Map([...installedEntry.frontmatter.matchAll(/^ +(github-[a-z-]+|local-path):[ \t]*([^\n]+)$/gm)]
+  .map(([, key, value]) => [key, unquote(value)]));
+if (mode === 'local') {
+  const localPath = provenance.get('local-path');
+  if (provenance.size !== 1 || !localPath || path.resolve(root, localPath) !== path.join(root, skillPath)) {
+    throw new Error('Installed local-path did not match the canonical skill directory.');
+  }
+} else {
+  const expectedTree = execFileSync('git', ['rev-parse', `HEAD:${skillPath}`], { cwd: root, encoding: 'utf8' }).trim();
+  const expected = new Map([
+    ['github-repo', repository],
+    ['github-ref', `refs/tags/${tag}`],
+    ['github-path', skillPath],
+    ['github-tree-sha', expectedTree],
+    ['github-pinned', mode === 'pinned' ? `refs/tags/${tag}` : undefined]
+  ]);
+  for (const [key, value] of expected) {
+    if (provenance.get(key) !== value) {
+      throw new Error(`Installed ${key} did not match the requested installation.`);
+    }
   }
 }
 console.log(`Verified ${mode} ${skillName} ${tag} installation and provenance.`);
@@ -67,8 +82,12 @@ function splitEntryPoint(bytes) {
 }
 
 function readField(frontmatter, field) {
-  return new RegExp(`^${field}: +([^\\n]+)$`, 'm').exec(frontmatter)?.[1]
-    .trim().replace(/^['"]|['"]$/g, '');
+  const value = new RegExp(`^${field}: +([^\\n]+)$`, 'm').exec(frontmatter)?.[1];
+  return value === undefined ? undefined : unquote(value);
+}
+
+function unquote(value) {
+  return value.trim().replace(/^['"]|['"]$/g, '');
 }
 
 function readInstalledDirectory(directory, prefix) {
