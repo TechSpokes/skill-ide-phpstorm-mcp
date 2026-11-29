@@ -26,7 +26,7 @@ Capability depends on the PhpStorm build, enabled integrations, client exposure,
 | `get_run_configurations` | Saved configurations and gutter points observed | Discover launch target and override support |
 | `execute_run_configuration` | Prior PHP example; current completion contract from schema | Verify process exit and expected output |
 | `get_php_project_config`, `get_composer_dependencies` | Indexed Composer lookup matched one disk lock and installed set | Separate IDE, lock, installed and serving runtime evidence |
-| HTTP Client from MCP | Request points and empty output observed in prior fixture | Verify environment, response and tests |
+| HTTP Client from MCP | Composed gutter runs reached both fixture targets and carried state into the second request. A saved whole-file run reached only the first request with empty output | Verify the selected environment, each expected request and its results |
 | `ijhttp` | Both loopback origins and a deliberate assertion failure reproduced | Preserve request-file behavior where supported |
 | Xdebug status and frame APIs | CLI pause, step, refresh and normal exit reproduced | Preserve unrelated state and redact frames |
 | Native database discovery and paging | Available schemas; needs approved connection | Restrict access and retain opaque identifiers |

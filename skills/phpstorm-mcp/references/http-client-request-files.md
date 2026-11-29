@@ -26,7 +26,7 @@ Read the request file, nearby public `http-client.env.json` files, `.gitignore`,
 
 For nearby `http-client.private.env.json` files, inspect only the file path, ignore status, environment names, and key names by default. Do not read, paste, summarize, or retain private values unless the user explicitly approves secret inspection for the active task.
 
-Confirm the saved HTTP Request configuration's bound environment for that configuration. For gutter execution, confirm the selected `Run with` environment. These settings can differ. The active MCP execution schema has no dedicated HTTP environment input. If neither binding is observable, ask only for the missing selection or use an approved explicit CLI environment.
+Confirm the saved HTTP Request configuration's bound environment for that configuration. For a gutter request that uses environment variables, confirm the selected `Run with` environment. Verify inline variables and overrides that affect the target. The active MCP execution schema has no dedicated HTTP environment input. If a required environment binding is unclear, ask only for the missing selection or use an approved explicit CLI environment.
 
 Require explicit approval before running remote, credentialed, mutating, upload, download, response-writing, TLS-verification-disabled, cookie-dependent, WebSocket, GraphQL mutation, or debug HTTP requests.
 
@@ -44,11 +44,11 @@ Use `search_ide_actions` only for capability discovery when direct MCP tools or 
 
 ## Execution Workflow
 
-Run one approved request with `execute_run_configuration(filePath,line)`.
+Run an approved request or `run` directive with `execute_run_configuration(filePath,line)` at the discovered gutter line. For a `run` directive, inspect the included requests and any per-call variable overrides before launch. [JetBrains HTTP request imports](https://www.jetbrains.com/help/phpstorm/http-client-in-product-code-editor.html#import-http-requests-from-other-http-files)
 
 Run a whole-file workflow with `execute_run_configuration(configurationName)` when a saved HTTP Request configuration exists and the user approved the whole file.
 
-Prefer saved whole-file configurations for workflows where earlier response handlers populate `client.global` values consumed by later requests.
+For workflows where earlier response handlers populate values consumed by later requests, verify that every expected step reached its intended target. A saved whole-file configuration and a gutter launch of a `run` directive resolve their request scopes independently.
 
 Do not pass dynamic launch overrides such as `programArguments`, `workingDirectory`, or `envs` unless the selected run configuration reports `supportsDynamicLaunchOverrides: true`.
 
@@ -80,7 +80,7 @@ Use response handlers with `client.test` and `client.assert` when the request is
 
 Use `client.global` only for values that must survive across later requests in the same IDE session.
 
-Copy any `client.global` value into `request.variables` before using it in request URLs, headers, bodies, or `>>` and `>>!` output paths.
+Verify that the active client resolves `client.global` references in later requests. Use an explicit `request.variables` assignment when request-local precedence or output-path interpolation needs it.
 
 Prefer output paths inside ignored probe directories unless the user explicitly wants a sanitized fixture committed.
 
