@@ -2,7 +2,7 @@
 
 The fixtures support the [capability sweep](../docs/MAINTENANCE-CAPABILITY-SWEEP.md) and [behavior scenarios](behavior-scenarios.md). Keep fixture copies and any logs or local settings under an ignored, task-owned directory.
 
-Copy the entire `fixtures/phpstorm-project/` directory, including `.run/`, to a fresh disposable project. Copy `Invalid.php.fixture` to `Invalid.php` when testing a failing syntax control. Use a second disposable project when testing ambiguous project targeting. Configure only an isolated IDE profile for exposure settings, local database, debugger or deployment controls.
+Populate a fresh disposable project from `fixtures/phpstorm-project/` using the files for the selected checks. Include `.run/` for the saved PHP launches and stage the `.http` files when starting the loopback marker process. For the syntax failure control, copy `Invalid.php.fixture` to `Invalid.php` and remove that copy after recording the result. Use a second disposable project when testing ambiguous project targeting. Configure only an isolated IDE profile for exposure settings, local database, debugger or deployment controls.
 
 Run the CLI controls with a suitable PHP installation.
 
@@ -25,4 +25,4 @@ ijhttp --env-file http-client.env.json --env beta probe.http --report=report-bet
 ijhttp --env-file http-client.env.json --env beta probe-fail.http --report=report-negative
 ```
 
-The failure control must report the named assertion failure. Stop the marker process and retain redacted outcomes or hashes before cleaning up task-owned artifacts.
+The failure control must report the named assertion failure. Stop the marker process and retain redacted outcomes or hashes. Remove the task-owned HTTP request and environment copies when their local endpoints are no longer running.

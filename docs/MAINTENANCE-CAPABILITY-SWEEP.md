@@ -43,6 +43,8 @@ The read-only baseline used PhpStorm 2026.3.0.1, build PS-263.7307.352, with Cod
 
 The active schemas describe bounded database paging and run completion. The deployment and HTTP Client behavior depends on the effective project and host settings. [JetBrains MCP server](https://www.jetbrains.com/help/phpstorm/mcp-server.html) · [JetBrains deployment](https://www.jetbrains.com/help/phpstorm/uploading-and-downloading-files.html)
 
+A hand-authored `SINGLE_REQUEST` configuration pointing at `run ./probe.http` was discoverable, and the file had a gutter run point. The saved launch failed with `Cannot find HTTP Request` in the IDE log and the loopback server recorded no requests. The gutter run point and the saved configuration are separate entry points.
+
 ## Report and verification
 
 Summarize calls and outcomes with private data removed. Record unsupported tools and incomplete coverage alongside successes. Link new fixture and release evidence to the owning issue while keeping workspace paths, live credentials, raw project snippets, and private data out of the package.
