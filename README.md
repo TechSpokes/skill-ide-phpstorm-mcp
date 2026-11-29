@@ -80,8 +80,8 @@ Use the PhpStorm MCP skill to decide whether this task needs IDE inspections, se
 
 The installed skill contains one entry point and focused references.
 
-- `src/SKILL.md` tells the agent when to use PhpStorm MCP and how to route work.
-- `src/references/` contains task-specific guidance for search, inspections, quick fixes, refactoring, execution, HTTP Client request files, Composer when present, database safety, and IDE actions.
+- `skills/phpstorm-mcp/SKILL.md` tells the agent when to use PhpStorm MCP and how to route work.
+- `skills/phpstorm-mcp/references/` contains task-specific guidance for search, inspections, quick fixes, refactoring, execution, HTTP Client request files, Composer when present, database safety, and IDE actions.
 
 The guidance is intentionally conservative. PhpStorm MCP capabilities can vary by IDE version, enabled plugins, client, and project type, so the agent refreshes live project state and validates mutations instead of assuming a fixed setup.
 

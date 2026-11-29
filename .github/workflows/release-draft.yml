@@ -1,113 +1,176 @@
 name: Draft Release
 
 on:
-  push:
-    tags:
-      - "v*.*.*"
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag to package, for example v1.0.0"
+        description: "Existing reviewed release tag, for example v2.0.0"
         required: true
         type: string
 
+concurrency:
+  group: phpstorm-mcp-release
+  cancel-in-progress: false
+
 permissions:
-  contents: write
+  contents: read
+
+env:
+  TAG: ${{ inputs.tag }}
+  GH_PROMPT_DISABLED: "1"
 
 jobs:
-  draft-release:
-    name: Build release assets and draft release
+  build:
+    name: Verify tagged source and build installers
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: read
+      attestations: write
+      id-token: write
 
     steps:
-      - name: Check out tagged commit
+      - name: Check out reviewed main commit
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.inputs.tag || github.ref }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
 
-      - name: Resolve release metadata
-        id: meta
+      - name: Check tag and main identity
         shell: bash
         env:
-          INPUT_TAG: ${{ github.event.inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-
-          tag="${INPUT_TAG:-${GITHUB_REF_NAME}}"
-          notes_file="docs/releases/${tag}.md"
-
-          if [[ ! "${tag}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
-            echo "Tag '${tag}' does not match expected vX.Y.Z format." >&2
-            exit 1
-          fi
-
-          if [[ ! -f "${notes_file}" ]]; then
-            echo "Missing release notes file: ${notes_file}" >&2
-            exit 1
-          fi
-
-          if [[ ! -f CHANGELOG.md ]]; then
-            echo "Missing CHANGELOG.md." >&2
-            exit 1
-          fi
-
-          if ! grep -Fq "## [${tag}]" CHANGELOG.md; then
-            echo "CHANGELOG.md is missing required section: ## [${tag}]" >&2
-            exit 1
-          fi
-
-          {
-            echo "tag=${tag}"
-            echo "notes_file=${notes_file}"
-            echo "release_title=phpstorm-mcp ${tag}"
-          } >> "${GITHUB_OUTPUT}"
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git fetch --no-tags origin "refs/tags/$TAG"
+          test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&head_sha=$GITHUB_SHA" --jq .total_count)"
+          test "$passed" -gt 0
 
       - name: Set up Node
         uses: actions/setup-node@v6
         with:
           # noinspection YAMLSchemaValidation
-          # PhpStorm may lag action metadata for setup-node@v6. The action defines this input.
           node-version: "22"
 
-      - name: Validate skill
-        run: npm run validate
-
-      - name: Package release assets
-        run: npm run package -- ${{ steps.meta.outputs.tag }}
-
-      - name: Create or update draft release
+      - name: Build, verify, and install the exact tag
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG_NAME: ${{ steps.meta.outputs.tag }}
-          RELEASE_TITLE: ${{ steps.meta.outputs.release_title }}
-          NOTES_FILE: ${{ steps.meta.outputs.notes_file }}
         run: |
           set -euo pipefail
+          npm run validate
+          gh skill publish --dry-run
+          npm run package -- "$TAG" dist/assets
+          npm run release:verify-assets -- "$TAG" dist/assets
+          npm run package -- "$TAG" "$RUNNER_TEMP/package-rebuild"
+          diff -r dist/assets "$RUNNER_TEMP/package-rebuild"
+          for archive in dist/assets/*.zip; do unzip -tq "$archive"; done
+          install_root="$(mktemp -d)"
+          gh skill install "$GITHUB_REPOSITORY" phpstorm-mcp --pin "refs/tags/$TAG" --dir "$install_root"
+          node scripts/verify-skill-install.mjs "$install_root" pinned "$TAG"
+          cp "docs/releases/$TAG.md" dist/release-notes.md
 
-          if gh release view "${TAG_NAME}" >/dev/null 2>&1; then
-            is_draft="$(gh release view "${TAG_NAME}" --json isDraft --jq '.isDraft')"
-            if [[ "${is_draft}" != "true" ]]; then
-              echo "Release ${TAG_NAME} already exists and is not a draft. Refusing to mutate a published release." >&2
+      - name: Attest verified archives
+        uses: actions/attest@v4
+        with:
+          subject-path: dist/assets/*.zip
+
+      - name: Upload verified release inputs
+        uses: actions/upload-artifact@v7
+        with:
+          name: phpstorm-mcp-draft-input
+          path: |
+            dist/assets/
+            dist/release-notes.md
+          if-no-files-found: error
+          compression-level: 0
+
+  draft:
+    name: Upload and verify assets in a draft
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      attestations: read
+
+    steps:
+      - name: Download verified release inputs
+        uses: actions/download-artifact@v8
+        with:
+          name: phpstorm-mcp-draft-input
+          path: release-input
+
+      - name: Prepare and read back the draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd release-input
+          test -f release-notes.md
+
+          expected=("phpstorm-mcp-$TAG.zip"
+            "phpstorm-mcp-codex-plugin-$TAG.zip"
+            "phpstorm-mcp-claude-plugin-$TAG.zip"
+            SHA256SUMS)
+          test "$(find assets -maxdepth 1 -type f | wc -l)" -eq "${#expected[@]}"
+          for name in "${expected[@]}"; do test -f "assets/$name"; done
+          (cd assets && sha256sum --strict --check SHA256SUMS)
+          for archive in assets/*.zip; do
+            gh attestation verify "$archive" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-draft.yml" \
+              --source-ref refs/heads/main --source-digest "$GITHUB_SHA"
+          done
+
+          tag_ref="refs/tags/$TAG"
+          remote_refs="$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$tag_ref" "$tag_ref^{}")"
+          target="$(awk -v ref="$tag_ref" '$2==ref { direct=$1 } $2==ref"^{}" { peeled=$1 } END { print (peeled ? peeled : direct) }' <<< "$remote_refs")"
+          test "$target" = "$GITHUB_SHA"
+
+          releases="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100")"
+          found="$(jq -cer --arg tag "$TAG" '[.[][] | select(.tag_name == $tag)]' <<< "$releases")"
+          case "$(jq length <<< "$found")" in
+            0)
+              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+                --verify-tag --draft --title "phpstorm-mcp $TAG" --notes-file release-notes.md
+              ;;
+            1)
+              jq -e '.[0].draft == true' <<< "$found" >/dev/null
+              ;;
+            *)
+              echo "Ambiguous release state for $TAG."
               exit 1
+              ;;
+          esac
+
+          existing="$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,assets,name,body)"
+          jq -e '.isDraft == true' <<< "$existing" >/dev/null
+          test "$(jq -r .name <<< "$existing")" = "phpstorm-mcp $TAG"
+          test "$(jq -r .body <<< "$existing")" = "$(cat release-notes.md)"
+          jq -e --args 'all(.assets[].name; . as $name | $ARGS.positional | index($name) != null)' \
+            "${expected[@]}" <<< "$existing" >/dev/null
+          for name in "${expected[@]}"; do
+            if jq -e --arg name "$name" 'any(.assets[]; .name == $name)' <<< "$existing" >/dev/null; then
+              gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$name" --dir existing
+              cmp "assets/$name" "existing/$name"
             fi
+          done
+          for name in "${expected[@]}"; do
+            if ! jq -e --arg name "$name" 'any(.assets[]; .name == $name)' <<< "$existing" >/dev/null; then
+              test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+              gh release upload "$TAG" "assets/$name" --repo "$GITHUB_REPOSITORY"
+            fi
+          done
 
-            gh release edit "${TAG_NAME}" \
-              --title "${RELEASE_TITLE}" \
-              --notes-file "${NOTES_FILE}"
-          else
-            gh release create "${TAG_NAME}" \
-              --draft \
-              --title "${RELEASE_TITLE}" \
-              --notes-file "${NOTES_FILE}"
-          fi
-
-      - name: Upload release assets
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG_NAME: ${{ steps.meta.outputs.tag }}
-        run: |
-          set -euo pipefail
-
-          gh release upload "${TAG_NAME}" dist/assets/*.zip --clobber
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*' --dir readback
+          diff -r assets readback
+          (cd readback && sha256sum --strict --check SHA256SUMS)
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true
+          echo "Draft assets and provenance verified for $TAG. Publication requires maintainer review." >> "$GITHUB_STEP_SUMMARY"

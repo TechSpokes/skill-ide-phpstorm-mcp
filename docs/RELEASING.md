@@ -12,7 +12,7 @@ The normal flow is:
 
 1. Create a branch from `main`.
 2. Make the change and run `npm run validate`.
-3. Run `npm run package -- v0.0.0` when packaging or release behavior changed.
+3. Run `npm run package` and `npm run release:verify-assets` when packaging or release behavior changed.
 4. Push the branch and open a pull request into `main`.
 5. Wait for the `Validate skill package` check to pass.
 6. Resolve review conversations.
@@ -142,9 +142,7 @@ gh api repos/TechSpokes/skill-ide-phpstorm-mcp/rulesets
 
 ## Continuous Integration
 
-`.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and manual dispatch. It runs `npm run validate` and a packaging smoke test.
-
-Use `v0.0.0` as the CI smoke-test tag. It is a placeholder and not a release version.
+`.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and manual dispatch. It checks the skill and GitHub CLI discovery, builds the prepared version twice, compares the bytes, verifies the exact asset set and checks each ZIP independently. Review the installers and marketplace source in the CI artifacts for the reviewed commit.
 
 ## Known IDE Inspection
 
@@ -156,10 +154,13 @@ The workflow suppresses the local schema warning next to the `node-version` inpu
 
 Use Git tags in `vX.Y.Z` format as the release source of truth.
 
+Prepare the version in the reviewed PR before seeking release authority. After merge, confirm the intended current `main` commit and required check before creating a new tag. Keep existing tags and public releases immutable. Tag creation, draft preparation, publication and marketplace promotion require the applicable maintainer authority.
+
 ## Required Files
 
 Before tagging `vX.Y.Z`, ensure:
 
+- `package.json` and `docs/VERSION.md` identify `X.Y.Z`.
 - `CHANGELOG.md` contains `## [vX.Y.Z]`.
 - `docs/releases/vX.Y.Z.md` exists.
 - `packaging/codex-plugin/.codex-plugin/plugin.json` uses version `X.Y.Z`.
@@ -167,28 +168,36 @@ Before tagging `vX.Y.Z`, ensure:
 
 ## Validation
 
-Run:
+Build and verify the prepared version with Node 22.2 or later.
 
 ```bash
 npm run validate
+npm run package -- vX.Y.Z
+npm run release:verify-assets -- vX.Y.Z
+gh skill publish --dry-run
 ```
 
-Run a packaging smoke test:
-
-```bash
-npm run package -- v0.0.0
-```
-
-Before cutting a real release, run `npm run package -- vX.Y.Z` with the intended tag.
+Run the GitHub CLI check from a clean checkout. The local default is `dist/assets/vX.Y.Z/` so older outputs can coexist. Use `npm run package -- vX.Y.Z <new-assets-directory>` for a separate build. Keep each verification directory limited to assets from one version.
 
 Expected assets:
 
-- `dist/assets/phpstorm-mcp-vX.Y.Z.zip`
-- `dist/assets/phpstorm-mcp-codex-plugin-vX.Y.Z.zip`
-- `dist/assets/phpstorm-mcp-claude-plugin-vX.Y.Z.zip`
+- `phpstorm-mcp-vX.Y.Z.zip`
+- `phpstorm-mcp-codex-plugin-vX.Y.Z.zip`
+- `phpstorm-mcp-claude-plugin-vX.Y.Z.zip`
+- `SHA256SUMS`
+
+## Prepare a draft and verify publication
+
+After authorized tag creation, dispatch `Draft Release` from the reviewed `main` commit with the existing tag. The workflow requires the tag to resolve to its own source commit. It verifies package metadata and bytes, performs an isolated exact-tag installation, and attests all three ZIPs. It uploads only the expected assets and reads them back before the draft is ready for review.
+
+Review the draft and readback before publishing. An existing draft can be resumed when its assets match the verified bytes. The workflow refuses a published release or differing existing assets. If asset bytes differ, investigate the exact tag and draft before any maintainer-authorized repair.
+
+After publication, check the `Verify Published Release` job. It verifies the uploaded assets and attestations, checks the latest tag, and installs the skill from the public versionless repository reference. It records the legacy dry run or performs a standard-layout update when the prior public release has a changed standard-layout tree. Keep the ordinary update test for the next release with different runtime bytes when the first release lacks a suitable prior standard-layout version.
+
+Use the repository workflow as the release authority. Use `gh skill publish --dry-run` only for source validation. Review marketplace rollout separately using [installation and updates](INSTALL.md#marketplace-installation-and-updates).
 
 ## Release Boundaries
 
 Release assets must not include `.intake`, private research folders, `.template`, `.git`, `.idea`, `.github`, `docs`, `tmp`, `dist`, `node_modules`, or local environment files.
 
-The packaged skill may include only runtime skill files from `src/` and plugin manifests from `packaging/`.
+The installers contain only runtime skill files from `skills/phpstorm-mcp/` and the relevant manifests from `packaging/`.

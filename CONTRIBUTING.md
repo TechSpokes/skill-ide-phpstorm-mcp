@@ -19,9 +19,9 @@ Changes should land through a pull request that passes the `Validate skill packa
 ## Before Opening A Pull Request
 
 - Read `AGENTS.md`.
-- Read `src/SKILL.md`.
+- Read `skills/phpstorm-mcp/SKILL.md`.
 - Run `npm run validate`.
-- Run `npm run package -- v0.0.0` when changing packaging or release behavior.
+- Run `npm run package` when changing packaging or release behavior.
 
 ## Evidence Standard
 

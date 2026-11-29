@@ -1,0 +1,26 @@
+# Local verification fixtures
+
+The fixtures support the [capability sweep](../docs/MAINTENANCE-CAPABILITY-SWEEP.md) and [behavior scenarios](behavior-scenarios.md). Keep fixture copies and any logs or local settings under an ignored, task-owned directory.
+
+Copy `fixtures/phpstorm-project/` to a fresh disposable project. Copy `Invalid.php.fixture` to `Invalid.php` when testing a failing syntax control. Use a second disposable project when testing ambiguous project targeting. Configure only an isolated IDE profile for exposure settings, local database, debugger or deployment controls.
+
+Run the CLI controls with a suitable PHP installation.
+
+```bash
+php -n -l Probe.php
+php -n -l Invalid.php
+php -n run.php
+php -n run.php fail
+```
+
+The deliberate negative cases return nonzero codes. For Composer, use the local path package with repositories disabled for Packagist. Seed lock and vendor files in the disposable copy using `COMPOSER_DISABLE_NETWORK=1 composer update --no-plugins --no-scripts --no-interaction --no-audit`. Preserve a distinct lock-only copy if testing unavailable installed metadata.
+
+Start `node tests/fixtures/http-markers.mjs <fixture-directory>` to create two fixture environments with explicit loopback origins and expected marker values. From the fixture directory, choose the environment and keep separate reports for the independent controls.
+
+```bash
+ijhttp --env-file http-client.env.json --env alpha probe.http --report=report-alpha
+ijhttp --env-file http-client.env.json --env beta probe.http --report=report-beta
+ijhttp --env-file http-client.env.json --env beta probe-fail.http --report=report-negative
+```
+
+The failure control must report the named assertion failure. Stop the marker process and retain redacted outcomes or hashes before cleaning up task-owned artifacts.

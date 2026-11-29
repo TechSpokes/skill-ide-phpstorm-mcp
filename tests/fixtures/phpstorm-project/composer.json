@@ -1,0 +1,16 @@
+{
+  "name": "phpstorm-mcp-fixture/project",
+  "type": "project",
+  "require": {
+    "php": "^8.1",
+    "phpstorm-mcp-fixture/dependency": "^1.0"
+  },
+  "repositories": [
+    { "type": "path", "url": "dependency", "options": { "symlink": false } },
+    { "packagist.org": false }
+  ],
+  "config": {
+    "platform": { "php": "8.1.0" },
+    "allow-plugins": false
+  }
+}

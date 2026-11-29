@@ -32,6 +32,12 @@ PHP developers are more likely to try the skill when copy names problems they al
 
 The runtime skill should keep its concise decision workflow, but it must avoid implying every PhpStorm MCP installation exposes the same schema. Public docs show built-in MCP tools that overlap with, but do not exactly match, the local capability set used to create this skill.
 
+## Installer delivery
+
+Easy MCP Publishing builds three installer archives from one skill directory. Its CI verifies the package bytes, checks the ZIPs with a separate reader, and retains the installers and checksum manifest for review. This repository adopts those checks and adds independent repeat builds, exact-tag draft verification, and a public install check. [Easy MCP Publishing CI](https://github.com/TechSpokes/easy-mcp-skill/blob/v0.2.0/.github/workflows/ci.yml)
+
+A GitHub release makes the checked installers downloadable. Automatic updates require an installed client to follow a marketplace source and enable its supported update mechanism. The CI marketplace artifact is ready for review. Promotion to a subscribed Git branch and a client upgrade test are separate release steps. [Installation and updates](INSTALL.md#marketplace-installation-and-updates)
+
 ## Research Plan
 
 Repeat this research before major README or runtime guidance changes.
@@ -42,7 +48,7 @@ Repeat this research before major README or runtime guidance changes.
 4. Review the latest JetBrains State of PHP and Developer Ecosystem AI reports.
 5. Sample current PHP community discussions.
 6. Group pain points by agent failure mode.
-7. Compare public tool names against `src/SKILL.md` and `src/references/`.
+7. Compare public tool names against `skills/phpstorm-mcp/SKILL.md` and `skills/phpstorm-mcp/references/`.
 8. Test new or changed tool behavior in a disposable fixture.
 9. Update README copy and tested runtime guidance, then run validation.
 

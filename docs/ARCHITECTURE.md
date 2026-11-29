@@ -8,9 +8,9 @@ The skill teaches agents to route PhpStorm project work between PhpStorm MCP and
 
 ## Runtime Surface
 
-`src/SKILL.md` is the only required entry point. It contains activation guidance, the core workflow, safety rules, reference loading guidance, and completion criteria.
+`skills/phpstorm-mcp/SKILL.md` is the only required entry point. It contains activation guidance, the core workflow, safety rules, reference loading guidance, and completion criteria.
 
-`src/references/` contains focused detail:
+`skills/phpstorm-mcp/references/` contains focused detail:
 
 - `tool-selection.md` for routing choices.
 - `capability-matrix.md` for tested tool behavior and classifications.

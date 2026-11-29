@@ -4,6 +4,15 @@
 
 No unreleased changes.
 
+## [v2.0.0]
+
+- Move the canonical skill to `skills/phpstorm-mcp/` and document the legacy GitHub CLI reinstall.
+- Preserve the standalone, Codex and Claude ZIP layouts with deterministic builds, checksums, exact install and release verification.
+- Resolve the intended IDE project, discover direct and routed tools, and limit discovery and verification to the task.
+- Use weak-warning review and incomplete diagnostics, current search tools, and conditional rename and execution workflows.
+- Add guidance for Composer, Xdebug, HTTP Client, database discovery, and optional host integrations.
+- Preserve unrelated changelists, deployment destinations, and retained debugger artifacts during scoped work.
+
 ## [v1.4.0]
 
 - Add runtime guidance for JetBrains HTTP Client `.http` and `.rest` request files.

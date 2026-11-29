@@ -7,6 +7,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Validate skill package
@@ -15,6 +18,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@v6
@@ -26,5 +31,37 @@ jobs:
       - name: Validate skill
         run: npm run validate
 
+      - name: Validate GitHub CLI skill source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh skill publish --dry-run
+
       - name: Package smoke test
-        run: npm run package -- v0.0.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(node -p 'require("./package.json").version')"
+          npm run package -- "$tag" dist/assets
+          npm run release:verify-assets -- "$tag" dist/assets
+          npm run package -- "$tag" "$RUNNER_TEMP/package-rebuild"
+          diff -r dist/assets "$RUNNER_TEMP/package-rebuild"
+          for archive in dist/assets/*.zip; do unzip -tq "$archive"; done
+
+      - name: Upload verified installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: phpstorm-mcp-installers
+          path: dist/assets/
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Stage marketplace installer source
+        run: npm run marketplace:stage -- dist/marketplace
+
+      - name: Upload marketplace review artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: phpstorm-mcp-marketplace
+          path: dist/marketplace/
+          include-hidden-files: true
+          if-no-files-found: error

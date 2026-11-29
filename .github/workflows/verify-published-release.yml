@@ -1,0 +1,114 @@
+name: Verify Published Release
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Latest published stable release to verify"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  attestations: read
+
+jobs:
+  verify:
+    name: Verify public installers and update path
+    if: (github.event_name == 'release' && !github.event.release.prerelease) || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      GH_PROMPT_DISABLED: "1"
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Confirm latest public stable tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test "$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)" = "$TAG"
+
+      - name: Check out published release
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          # noinspection YAMLSchemaValidation
+          node-version: "22"
+
+      - name: Verify uploaded assets and public install
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run validate
+          root="$(mktemp -d)"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*' --dir "$root/assets"
+          npm run release:verify-assets -- "$TAG" "$root/assets"
+          for archive in "$root"/assets/*.zip; do
+            unzip -tq "$archive"
+            gh attestation verify "$archive" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release-draft.yml" \
+              --source-ref refs/heads/main --source-digest "$(git rev-parse HEAD)"
+          done
+          gh skill install "$GITHUB_REPOSITORY" phpstorm-mcp --dir "$root/latest"
+          node scripts/verify-skill-install.mjs "$root/latest" versionless "$TAG"
+
+          releases="$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100")"
+          previous="$(jq -r --arg tag "$TAG" \
+            '[.[][] | select(.tag_name != $tag and .draft == false and .prerelease == false)] | sort_by(.published_at) | last | .tag_name // empty' \
+            <<< "$releases")"
+          if [[ -z "$previous" ]]; then
+            echo 'No previous public stable release is available for the update check.' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          [[ "$previous" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          git fetch --no-tags origin "refs/tags/$previous"
+          previous_commit="$(git rev-parse 'FETCH_HEAD^{commit}')"
+          prior_root=skills/phpstorm-mcp
+          if git cat-file -e "$previous_commit:$prior_root/SKILL.md"; then
+            gh skill install "$GITHUB_REPOSITORY" phpstorm-mcp --pin "refs/tags/$previous" --dir "$root/previous"
+            if [[ "$(git rev-parse "$previous_commit:$prior_root")" == "$(git rev-parse "HEAD:$prior_root")" ]]; then
+              echo 'The skill tree is unchanged from the prior release. A changed standard-layout update still needs verification.' >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            cp -R "$root/previous" "$root/before"
+            gh skill update phpstorm-mcp --dir "$root/previous" --unpin --dry-run
+            diff -r "$root/before" "$root/previous"
+            gh skill update phpstorm-mcp --dir "$root/previous" --unpin --all
+            node scripts/verify-skill-install.mjs "$root/previous" versionless "$TAG"
+          else
+            git cat-file -e "$previous_commit:src/SKILL.md"
+            gh skill install "$GITHUB_REPOSITORY" src --pin "refs/tags/$previous" --dir "$root/previous"
+            legacy_skill="$root/previous/src/SKILL.md"
+            legacy_field() { sed -n -E "s/^[[:space:]]+$1:[[:space:]]+//p" "$legacy_skill"; }
+            test "$(legacy_field github-path)" = src
+            test "$(legacy_field github-ref)" = "refs/tags/$previous"
+            test "$(legacy_field github-pinned)" = "refs/tags/$previous"
+            test "$(legacy_field github-repo)" = "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+            test "$(legacy_field github-tree-sha)" = "$(git rev-parse "$previous_commit:src")"
+            cp -R "$root/previous" "$root/before"
+            gh skill update src --dir "$root/previous" --unpin --dry-run 2>&1 | tee "$root/legacy-update.txt"
+            grep -Eq 'All skills are up to date|[0-9]+ update\(s\) available' "$root/legacy-update.txt"
+            if grep -Eqi 'Skipping|has no GitHub metadata' "$root/legacy-update.txt"; then
+              echo 'The legacy installation was skipped. Verify the update path before recording a result.'
+              exit 1
+            fi
+            diff -r "$root/before" "$root/previous"
+            {
+              echo "Legacy update dry run from $previous to $TAG"
+              gh --version
+              echo '~~~text'
+              cat "$root/legacy-update.txt"
+              echo '~~~'
+              echo 'The clean standard-layout reinstall was verified above.'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi

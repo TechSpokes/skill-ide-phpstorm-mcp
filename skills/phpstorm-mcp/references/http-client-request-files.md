@@ -26,7 +26,7 @@ Read the request file, nearby public `http-client.env.json` files, `.gitignore`,
 
 For nearby `http-client.private.env.json` files, inspect only the file path, ignore status, environment names, and key names by default. Do not read, paste, summarize, or retain private values unless the user explicitly approves secret inspection for the active task.
 
-Ask the user to select the intended HTTP Client environment in PhpStorm when the request uses environment variables. Current MCP execution does not expose a direct HTTP Client environment parameter.
+Confirm the saved HTTP Request configuration's bound environment for that configuration. For gutter execution, confirm the selected `Run with` environment. These settings can differ. The active MCP execution schema has no dedicated HTTP environment input. If neither binding is observable, ask only for the missing selection or use an approved explicit CLI environment.
 
 Require explicit approval before running remote, credentialed, mutating, upload, download, response-writing, TLS-verification-disabled, cookie-dependent, WebSocket, GraphQL mutation, or debug HTTP requests.
 
@@ -53,6 +53,16 @@ Prefer saved whole-file configurations for workflows where earlier response hand
 Do not pass dynamic launch overrides such as `programArguments`, `workingDirectory`, or `envs` unless the selected run configuration reports `supportsDynamicLaunchOverrides: true`.
 
 Treat empty MCP output as inconclusive. Inspect saved response files, custom output paths, request history, tests reported by the IDE, or generated artifacts before claiming a request succeeded.
+
+## Use the HTTP Client CLI when the file is supported
+
+Use the installed `ijhttp` when reproducing the existing file's environments, dependent requests, response handlers, and tests outside the IDE. Check the local version and supported features first. Inspect request order, included request bodies or scripts, environment precedence, injected overrides, and redirect destinations. Treat `--report` as a file write and run it from an approved directory.
+
+```bash
+ijhttp --env-file http-client.env.json --env fixture request.http --report
+```
+
+Check the process exit, the actual target and response, and `reports/report.xml` when requested. Handle approved private files by reference and keep secret values out of command-line arguments and logs. JetBrains documents SSL configuration and OAuth 2.0 limitations in the CLI. Use the verified IDE configuration for unsupported request behavior. Use a focused shell request when only one endpoint and its exact shell output matter. [JetBrains HTTP Client CLI](https://www.jetbrains.com/help/phpstorm/http-client-cli.html)
 
 ## Request Authoring Rules
 

@@ -6,4 +6,4 @@ The released skill transforms those findings into durable workflow guidance. Raw
 
 Future maintainers should update the skill through evidence gathered in disposable fixtures or explicitly approved project scope.
 
-Human-provided maintenance material may be placed in `.intake/` for review. Maintainers must transform any durable findings into `src/` or `docs/` before release.
+Human-provided maintenance material may be placed in `.intake/` for review. Maintainers must transform any durable findings into `skills/phpstorm-mcp/` or `docs/` before release.
