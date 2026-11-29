@@ -2,7 +2,7 @@
 
 The fixtures support the [capability sweep](../docs/MAINTENANCE-CAPABILITY-SWEEP.md) and [behavior scenarios](behavior-scenarios.md). Keep fixture copies and any logs or local settings under an ignored, task-owned directory.
 
-Copy `fixtures/phpstorm-project/` to a fresh disposable project. Copy `Invalid.php.fixture` to `Invalid.php` when testing a failing syntax control. Use a second disposable project when testing ambiguous project targeting. Configure only an isolated IDE profile for exposure settings, local database, debugger or deployment controls.
+Copy the entire `fixtures/phpstorm-project/` directory, including `.run/`, to a fresh disposable project. Copy `Invalid.php.fixture` to `Invalid.php` when testing a failing syntax control. Use a second disposable project when testing ambiguous project targeting. Configure only an isolated IDE profile for exposure settings, local database, debugger or deployment controls.
 
 Run the CLI controls with a suitable PHP installation.
 
@@ -14,6 +14,8 @@ php -n run.php fail
 ```
 
 The deliberate negative cases return nonzero codes. For Composer, use the local path package with repositories disabled for Packagist. Seed lock and vendor files in the disposable copy using `COMPOSER_DISABLE_NETWORK=1 composer update --no-plugins --no-scripts --no-interaction --no-audit`. Preserve a distinct lock-only copy if testing unavailable installed metadata.
+
+For normal IDE execution, discover the two provided PHP Script configurations in the open fixture. Run one configuration at a time by name and wait for completion. Each run must print `fixture-direct` and `fixture-string`. The two configured scripts must return exit codes `0` and `7` respectively. Honor the returned `supportsDynamicLaunchOverrides` flag. Check `probe.http` separately for file run points.
 
 Start `node tests/fixtures/http-markers.mjs <fixture-directory>` to create two fixture environments with explicit loopback origins and expected marker values. From the fixture directory, choose the environment and keep separate reports for the independent controls.
 
