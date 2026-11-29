@@ -10,7 +10,7 @@ No unreleased changes.
 - Preserve the standalone, Codex and Claude ZIP layouts with deterministic builds, checksums, exact install and release verification.
 - Resolve the intended IDE project, discover direct and routed tools, and limit discovery and verification to the task.
 - Use weak-warning review and incomplete diagnostics, current search tools, and conditional rename and execution workflows.
-- Add guidance for Composer, Xdebug, HTTP Client, database discovery, and optional host integrations.
+- Add guidance for Composer, Xdebug, HTTP Client, database discovery and introspection scope, and optional host integrations.
 - Preserve unrelated changelists, deployment destinations, and retained debugger artifacts during scoped work.
 
 ## [v1.4.0]
