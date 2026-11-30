@@ -43,6 +43,8 @@ The read-only baseline used PhpStorm 2026.3.0.1, build PS-263.7307.352, with Cod
 
 The #15 follow-up confirmed 15 synthetic rows on the loopback MariaDB server. The terminal client verified the fixture CA and server IP, the server reported read-only mode, and the reader held a schema-scoped SELECT grant and global USAGE. PhpStorm's MCP connection test for the existing fixture data source timed out. Later project module and schema-list calls responded, and the schema list returned no schemas. Native introspection and result-set paging remain unverified. The fixture server was stopped and its task-owned files were removed.
 
+On an authorized existing IDE project, a separate loopback MariaDB source returned one schema marked introspected. A SELECT over generated constants timed out without a result-set ID or a matching recent query entry. The configured port had no TCP listener when checked afterward. The schema listing demonstrated available IDE metadata. Live access and paging through that source remain unverified.
+
 The active schemas describe bounded database paging and run completion. The deployment and HTTP Client behavior depends on the effective project and host settings. [JetBrains MCP server](https://www.jetbrains.com/help/phpstorm/mcp-server.html) · [JetBrains deployment](https://www.jetbrains.com/help/phpstorm/uploading-and-downloading-files.html)
 
 A hand-authored `SINGLE_REQUEST` configuration pointing at `run ./probe.http` was discoverable, and the file had a gutter run point. The saved launch failed with `Cannot find HTTP Request` in the IDE log and the loopback server recorded no requests. The gutter run point and the saved configuration are separate entry points.

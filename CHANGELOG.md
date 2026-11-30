@@ -11,6 +11,7 @@ No unreleased changes.
 - Resolve the intended IDE project, discover direct and routed tools, and limit discovery and verification to the task.
 - Use weak-warning review and incomplete diagnostics, current search tools, and conditional rename and execution workflows.
 - Add guidance for Composer, Xdebug, HTTP Client, database discovery and introspection scope, and optional host integrations.
+- Verify live database reachability separately from cached PhpStorm schema metadata.
 - Verify composed HTTP requests from a discovered gutter entry against the selected origin and continuation markers.
 - Preserve unrelated changelists, deployment destinations, and retained debugger artifacts during scoped work.
 
