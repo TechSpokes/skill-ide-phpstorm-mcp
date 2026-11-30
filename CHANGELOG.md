@@ -8,7 +8,7 @@ No unreleased changes.
 
 - Move the canonical skill to `skills/phpstorm-mcp/` and document the legacy GitHub CLI reinstall.
 - Preserve the standalone, Codex and Claude ZIP layouts with deterministic builds, checksums, exact install and release verification.
-- Resolve the intended IDE project, discover direct and routed tools, and limit discovery and verification to the task.
+- Resolve the intended IDE project, distinguish it from IDE-wide exposure settings, and limit direct and routed tool discovery to the task.
 - Explain how command-line MCP clients connect to the running IDE and how to verify the project after opening a checkout.
 - Use weak-warning review and incomplete diagnostics, current search tools, and conditional rename and execution workflows.
 - Add guidance for Composer, Xdebug, HTTP Client, database discovery and introspection scope, and optional host integrations.

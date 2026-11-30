@@ -28,6 +28,8 @@ Inspect the returned content and its status markers. A routed response can conta
 
 In PhpStorm, check Settings > AI > MCP Server > Exposed Tools for `Enabled`, `Router-only`, and which clients the router-only setting covers. Refresh the client connection or use a fresh session if its tool list is stale. A disabled tool needs explicit authorization to change the relevant setting. When a tool is disabled, unsupported, or still unavailable, use the narrow fallback for the task. [JetBrains MCP Server documentation](https://www.jetbrains.com/help/phpstorm/mcp-server.html#supported-tools)
 
+In the tested build, a second project window adds an open root you can select with `projectPath`. The same IDE instance uses the same exposure settings for that client. Use a disposable IDE profile to test exposure changes in isolation.
+
 ## Route the actual task
 
 | Need | IDE path | Local or lower-risk fallback |
