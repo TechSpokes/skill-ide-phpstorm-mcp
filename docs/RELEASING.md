@@ -177,7 +177,9 @@ npm run release:verify-assets -- vX.Y.Z
 gh skill publish --dry-run
 ```
 
-Run the GitHub CLI check from a clean checkout. The local default is `dist/assets/vX.Y.Z/` so older outputs can coexist. Use `npm run package -- vX.Y.Z <new-assets-directory>` for a separate build. Keep each verification directory limited to assets from one version.
+Run the GitHub CLI check in a clean checkout without generated skill trees. GitHub CLI can discover ignored staging copies even when `git status` reports a clean checkout. If retained staging copies are present, export the reviewed commit into an empty directory and run `gh skill publish --dry-run <export-directory>`.
+
+The local default is `dist/assets/vX.Y.Z/` so older outputs can coexist. Use `npm run package -- vX.Y.Z <new-assets-directory>` for a separate build. Keep each verification directory limited to assets from one version.
 
 Expected assets:
 
