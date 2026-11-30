@@ -6,6 +6,12 @@ Use the checkout that owns the task. A file path under a project and a project r
 
 Call a small read-only tool such as `get_project_modules` when target identity is uncertain. A response that says the path does not correspond to an open project or the target is ambiguous usually lists open roots. Match the exact intended root, then retry once. Use the filesystem for ordinary reads when it is closed. If the task needs indexing or IDE configuration, identify the exact checkout to open or ask which plausible root to use.
 
+## Connect a command-line client
+
+Use the connection settings copied from the running IDE for SSE, HTTP Stream, or stdio. The bundled stdio runner forwards to PhpStorm's local MCP server. Requests through each transport still resolve against the projects open in that IDE. [JetBrains MCP client setup](https://www.jetbrains.com/help/phpstorm/mcp-server.html#manual-client-setup)
+
+The PhpStorm command-line launcher can open a directory in an approved IDE session. After opening it, verify the exact root with a read-only call. [JetBrains command-line launcher](https://www.jetbrains.com/help/phpstorm/opening-files-from-command-line.html)
+
 ## Choose direct, routed, or local access
 
 Use the direct schema when listed. For a known tool that is enabled but router-only, send the last verified tool name and parameter spelling to `execute_tool`. Supply `projectPath` as an outer argument. Both examples were exercised in the same PhpStorm and Codex connection on an open project.
