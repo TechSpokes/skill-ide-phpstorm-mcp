@@ -14,6 +14,7 @@ No unreleased changes.
 - Verify live database reachability separately from cached PhpStorm schema metadata.
 - Verify composed HTTP requests from a discovered gutter entry against the selected origin and continuation markers.
 - Preserve unrelated changelists, deployment destinations, and retained debugger artifacts during scoped work.
+- Document the file-scoped PhpStorm upload fallback and separate transfer logs from destination verification.
 
 ## [v1.4.0]
 

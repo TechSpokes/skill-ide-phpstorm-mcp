@@ -18,4 +18,6 @@ If isolation remains unresolved, use an unmapped disposable checkout or ask the 
 
 Use a stable pre-transfer version, content hash, or served response for the intended target and relevant controls. Select an explicit approved destination and transfer the smallest intended path set. Keep action dispatch, transfer completion, and served output as separate observations.
 
+If MCP action dispatch is unavailable for the exact file, use the file's context menu in PhpStorm's Project tool window and select **Deployment > Upload to** followed by the approved destination when IDE interaction is authorized. Check the File Transfer tool window for the transfer outcome. Before-launch uploads depend on the run configuration and can include every file under the selected roots. [JetBrains upload and download files](https://www.jetbrains.com/help/phpstorm/uploading-and-downloading-files.html)
+
 Verify the intended destination by reading the deployed content or application response. Where another destination could be affected, repeat its control check. If a transfer is incomplete or the served value differs, reconcile the actual destination and transferred files before retrying.
