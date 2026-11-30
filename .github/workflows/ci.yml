@@ -7,6 +7,9 @@ on:
       - main
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   validate:
     name: Validate skill package
@@ -15,6 +18,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node
         uses: actions/setup-node@v6
@@ -26,5 +31,47 @@ jobs:
       - name: Validate skill
         run: npm run validate
 
+      - name: Validate GitHub CLI skill source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh skill publish --dry-run
+
+      - name: Verify isolated GitHub CLI source install
+        shell: bash
+        run: |
+          set -euo pipefail
+          install_root="$(mktemp -d)"
+          gh skill install ./skills/phpstorm-mcp phpstorm-mcp --from-local --dir "$install_root"
+          node scripts/verify-skill-install.mjs "$install_root" local
+
       - name: Package smoke test
-        run: npm run package -- v0.0.0
+        id: package-smoke
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="v$(node -p 'require("./package.json").version')"
+          npm run package
+          npm run release:verify-assets
+          python3 scripts/verify-installer-layout.py "$tag" "dist/assets/$tag"
+          npm run package -- "$tag" "$RUNNER_TEMP/package-rebuild"
+          diff -r "dist/assets/$tag" "$RUNNER_TEMP/package-rebuild"
+          printf 'directory=dist/assets/%s\n' "$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Upload verified installers
+        uses: actions/upload-artifact@v7
+        with:
+          name: phpstorm-mcp-installers
+          path: ${{ steps.package-smoke.outputs.directory }}
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Stage marketplace installer source
+        run: npm run marketplace:stage -- dist/marketplace
+
+      - name: Upload marketplace review artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: phpstorm-mcp-marketplace
+          path: dist/marketplace/
+          include-hidden-files: true
+          if-no-files-found: error

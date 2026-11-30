@@ -8,20 +8,19 @@ Prefer read-only metadata probes for routine database work.
 
 Use project-specific database tooling only after the user identifies the target and confirms the operation scope.
 
-Do not include local database credentials in generated answers unless the user explicitly provides them for the active task.
+Keep local database credentials and row-level private data out of reusable evidence. Use a restricted account or read-only data source whose effective privileges enforce the requested boundary. A client read-only setting can supplement those privileges.
 
-## Read-Only Probes
+## Native metadata and bounded reads
 
-Prefer deterministic read-only queries for metadata:
+Start with `list_database_connections` and match the authorized connection by identity without copying the JDBC URL into reusable records. Use its returned `id` as `connectionId` in `list_database_schemas`. Keep `databaseName` and `schemaName` exactly as returned, including an empty database name where supplied. An empty schema list can mean the connection has not been established. For an approved live source with `isDDL: false`, use `test_database_connection` if connection state affects interpretation.
 
-```sql
-SELECT DATABASE();
-SELECT VERSION();
-SELECT CURRENT_USER();
-SHOW TABLES;
-```
+If the connection test succeeds and the list is still empty, check the data source's selected introspection scope in PhpStorm. A connection test verifies access to the server. Schema discovery also needs the IDE's metadata model for the selected scope. Use an approved restricted terminal client when metadata is still unavailable. [JetBrains metadata and introspection](https://www.jetbrains.com/help/phpstorm/introspection.html)
 
-Return machine-readable output when possible.
+An introspected schema establishes what is available in PhpStorm's metadata model. Verify current reachability separately with a successful connection test or completed live query. If a call times out, check the approved endpoint before retrying. For a loopback source, check for a listener on the configured port.
+
+When `isIntrospected: false` for the intended live schema, run `introspect_schema` once if native connection access is approved. Then use `list_schema_object_kinds`, `list_schema_objects`, and `get_database_object_description` for the smallest relevant inventory. A DDL source can expose schema metadata without a live database. Use metadata tools for a DDL source and reserve connection tests and row reads for an approved live connection.
+
+When metadata is insufficient, use a bounded `preview_table_data` or a single scoped read-only query with explicit columns, meaningful limits, and minimal disclosure. Inspect `errorMessage` even when transport succeeds. For another page, reuse the returned `resultSetId` with `fetch_query_result` and a 0-based `offset`. Avoid running the original query again solely to retrieve more of the cached result. Use an approved restricted terminal client for portable read-only metadata when the IDE connection or tool is unavailable.
 
 ## Database Writes
 

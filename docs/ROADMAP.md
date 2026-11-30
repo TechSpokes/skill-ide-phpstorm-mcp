@@ -6,9 +6,9 @@ This roadmap turns the template comparison findings into an ordered maintenance 
 
 ## Roadmap Principles
 
-- Keep `src/SKILL.md` and `src/references/` stable unless a phase explicitly requires runtime guidance changes.
+- Keep `skills/phpstorm-mcp/SKILL.md` and `skills/phpstorm-mcp/references/` stable unless a phase explicitly requires runtime guidance changes.
 - Prefer small pull requests that can be validated with `npm run validate`.
-- Use `npm run package -- v0.0.0` as the packaging smoke test for maintenance changes.
+- Use `npm run package` as the packaging smoke test for maintenance changes.
 - Update `CHANGELOG.md` and `docs/releases/` only when a phase is being prepared for an actual release.
 - Keep release packages limited to runtime skill files and plugin manifests.
 
@@ -16,7 +16,7 @@ This roadmap turns the template comparison findings into an ordered maintenance 
 
 The repository exists to maintain and release one runtime skill, `phpstorm-mcp`, without leaking local construction material or private evidence into installed packages.
 
-Preserve the runtime boundary. `src/SKILL.md` and `src/references/` are installed skill content. Repository docs, workflows, `.intake/`, local feedback notes, `dist/`, `tmp/`, and private research are maintenance material unless a plan explicitly says otherwise.
+Preserve the runtime boundary. `skills/phpstorm-mcp/SKILL.md` and `skills/phpstorm-mcp/references/` are installed skill content. Repository docs, workflows, `.intake/`, local feedback notes, `dist/`, `tmp/`, and private research are maintenance material unless a plan explicitly says otherwise.
 
 Prefer maintainer clarity over preserving old template wording. When a local decision is needed, choose the option that keeps release artifacts clean, makes validation deterministic, and helps a future agent maintain the skill without knowing the template history.
 
@@ -74,15 +74,15 @@ Add a local `.skill-template-feedback/` convention so future maintainers can cap
 
 The first release should include Phases 1, 2, 3, 4, and 5 because they are all repository-maintenance hardening changes discovered from the same template comparison. Phase 6 can ship in the same release if maintainers want the feedback convention immediately, or it can wait for a later maintenance release because it does not affect release correctness.
 
-Phase 5 depends on Phase 4 because the release-process plan documents `v0.0.0` as the active packaging smoke-test tag. Apply Phase 4 first or adjust Phase 5 validation if the workflow drift has already been resolved by another change.
+The earlier workflow phases are historical. Use [Releasing](RELEASING.md) and the [v2 implementation plan](plans/phpstorm-mcp-v2.md) for current work.
 
 ## Validation Gates
 
 Each phase must pass `npm run validate`.
 
-Phases that touch packaging, manifests, CI, release workflow, or release docs must also pass `npm run package -- v0.0.0`.
+Phases that touch packaging, manifests, CI, release workflow, or release docs must also pass `npm run package`.
 
-Before cutting a real release, run `npm run package -- vX.Y.Z` with the intended tag and verify the three expected ZIP files under `dist/assets/`.
+Follow the current [release verification commands](RELEASING.md#validation) for versioned installer outputs.
 
 ## Implementation Status
 

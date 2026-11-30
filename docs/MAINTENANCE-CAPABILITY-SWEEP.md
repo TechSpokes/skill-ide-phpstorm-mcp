@@ -1,81 +1,64 @@
 # Maintenance Capability Sweep
 
-Use this repository maintenance procedure when updating the skill after PhpStorm, the MCP server, PHP runtimes, Composer, or IDE integrations change.
+Use this procedure to update [the runtime skill](../skills/phpstorm-mcp/SKILL.md) and [capability matrix](../skills/phpstorm-mcp/references/capability-matrix.md) after relevant IDE, client, runtime, or integration changes. Keep evidence in this maintainer area, outside installed archives.
 
-This procedure is not runtime guidance for installed skill users. It exists so maintainers can update `src/SKILL.md` and `src/references/` from evidence.
+## Run representative checks
 
-## Test Area
+Use the smallest applicable part of the [synthetic fixtures](../tests/README.md). Record the IDE build, MCP client and exposure scope, project and language kind, relevant argument names, and outcome fields. Mark claims as reproduced, documented, or schema-only. Keep runtime identity and transport status distinct from observed operation results.
 
-Use a disposable directory:
+1. Check explicit and omitted project roots using a read-only tool.
+2. Compare a direct call with the same routed call before testing isolated exposure states.
+3. Verify useful and deliberately incomplete diagnostic results and independent syntax lint.
+4. Locate a PHP declaration and check a bounded call hierarchy or a source fallback.
+5. Check saved or gutter-backed execution only where the project runtime is relevant.
+6. Preserve pre-existing files, settings, destinations and artifacts during any authorized fixture mutation.
 
-- Use `tmp/ide-capability-lab` for local experiments.
-- Use `.scratches/` for user-approved throwaway probes when the repository ignores that directory.
-- Store any evidence that should survive cleanup in a maintainer-reviewed document under `docs/`.
-- Use `.intake/` only for human-provided maintenance material that needs later review.
+Use two designated loopback origins for HTTP environments. Verify a passing sequence, a deliberate assertion failure, and independent request or response evidence. Use a restricted disposable connection for database metadata and paging. Keep discovery of optional integrations separate from promoting them for normal use.
 
-Do not include disposable fixtures in release artifacts.
+Obtain approval before broad cleanup, dependency changes, database writes or setup, deployment, custom inspection execution, or changes to shared IDE and debugger state. Limit any approved mutation to its identified disposable scope. Record actual before and after state. Reuse task-owned files and remove eligible output after producers and consumers finish.
 
-## Required Sweep
+## Recorded observations
 
-1. Refresh `get_php_project_config`.
-2. Record interpreter, runtime, extensions, Xdebug, run configurations, and inspection profile assumptions.
-3. Record `get_run_configurations`.
-4. Compare Composer's PHP runtime with PhpStorm's interpreter.
-5. Test file discovery, text search, regex search, and terminal `rg`.
-6. Test `get_file_problems`, `get_inspections`, `apply_quick_fix`, and `reformat_file`.
-7. Test `rename_refactoring` on a disposable symbol with implementations and call sites.
-8. Test `execute_run_configuration`, `execute_terminal_command`, and shell execution.
-9. Test JetBrains HTTP Client `.http` run-point discovery with a disposable local request file, then test execution only against a local disposable endpoint or an intentionally unreachable localhost URL.
-10. Use `search_ide_actions` to catalog action families.
-11. Invoke only low-risk actions on disposable fixtures.
-12. Run read-only database probes only when a disposable or approved data source exists.
-13. Compare findings against `src/SKILL.md` and relevant references.
+The read-only baseline used PhpStorm 2026.3.0.1, build PS-263.7307.352, with Codex and the existing exposure settings. The same IDE build served the isolated PHP project through a separate HTTP streaming MCP endpoint. The fixture profile used PHP CLI 8.2.29, Xdebug 3.4.4 and an offline Composer path package.
 
-## HTTP Client Probe
+| Scope | Reproduced | Evidence still needed |
+| --- | --- | --- |
+| #22 project targeting | In the connected IDE, omission was ambiguous with one disposable fixture and two existing projects open. Direct and routed read-only module calls resolved each of those three projects with an explicit root. Both forms rejected the closed checkout. | Repeat the ambiguity check with two disposable roots for the isolated multi-project acceptance case. |
+| #7 and #17 access | Matching direct and routed module result in the fixture. With router-only mode applying to all agents, a fresh client received no direct schema, direct invocation failed, and the routed call still returned the fixture module. The Codex baseline also routed a quoted array search. | Exercise disabled exposure on the same tool through both invocation forms. |
+| #6 quality and lint | With the isolated default profile, `PhpUnusedAliasInspection` found an unused import as a weak warning. The same file had zero error-level findings and passed CLI lint. The broken file exited 255 in CLI. | |
+| #8 diagnostic coverage | The completed fixture batch omitted a file independently verified clean and returned syntax errors for the broken fixture. The 1 ms batch returned empty with `more: true`. The fixture reproduced empty `errors` with `timedOut: true`. A normal-budget earlier retry found eight findings. An absent path rejected a batch. | `notAnalyzedReason` and per-file batch timeouts are schema and documentation claims unless observed. |
+| #9 search | File, text, regex, symbol and quick documentation located the fixture PHP method. Bounded call hierarchy could not resolve it. Scoped `rg` found the declaration, direct static call and dynamic name. Another project's earlier IDE search returned explicit partial metadata. | |
+| #10 rename | The PHP preview returned `preview_not_supported` with `applied: false` and preserved all file bytes. The separately authorized rename changed the declaration and static call. The dynamic string required an explicit edit and both fixture calls passed. | |
+| #11 imports and fixes | The exact-file optimizer removed the unused alias. The source bytes were identical before and after its `ok` rerun. The neighboring edit was preserved. After restoring the import, the returned `Unused import` quick fix removed it again. | |
+| #12 execution | Both saved PHP Script configurations ran through ordinary MCP, printed the two expected markers and returned exit codes 0 and 7. All ten configurations in a later fixture discovery reported dynamic overrides disabled. A discovered HTTP gutter point returned exit 0 and the fixture server recorded the request. The standalone PHP scripts exposed no gutter points. The PHP CLI reproduced both exit codes. A single delayed terminal child was still pending after 100 ms and later exited 0 with both expected markers. | Generic launch overrides are conditional on a configuration that advertises support. The HTTP Client request-variable override in #16 has separate evidence. |
+| #13 Composer | The IDE language level was 8.1 and the detected project CLI was PHP 8.2.29. In the first probe, filtered lookup returned one package while the disk lock was temporarily absent. In a later probe with both the lock and installed metadata absent, filtered lookup returned zero. The three checked fixture paths retained their original hash or absence. An offline copy of the two fixture manifests resolved the local path package with plugins and scripts disabled. The declared constraint was `^1.0`, the lock and installed metadata both reported `1.2.3`, and Composer's platform PHP was `8.1.0`. The CLI probe reported PHP 8.2.29 and `cli`. The loopback fixture response reported PHP 8.2.29 and `cli-server`. | The HTTP evidence applies only to the fixture endpoint that returned its marker. |
+| #14 Xdebug | The saved PhpStorm configuration paused at the CLI fixture breakpoint, refreshed the stack after stepping and exited 0. The original disabled breakpoint was preserved. A separate loopback-only web control used PHP 8.2.29, `cli-server` and Xdebug 3.4.4. The untriggered request returned 200 with no DBGp connection. The triggered request paused on line 5 of the expected fixture file and returned 200 after resume. Both responses reported the expected source SHA-256. [DBGp protocol](https://xdebug.org/docs/dbgp) | PhpStorm web attach, server selection, and path mapping remain unverified. The web follow-up depends on approved project setup. The web control used a separate DBGp client with the same local path on both sides. Keep latency measurement separate from traced requests. |
+| #15 database | PhpStorm reported SSL enabled for a disposable loopback MariaDB 12.3.3 source using Connector/J 3.5.7, with `sslMode=verify-full` and the fixture CA confirmed in the data source. The server was read-only and the fixture account had only a schema-scoped SELECT grant. The schema list stayed empty before and after the successful connection test. Introspection of the known fixture schema returned `Schema phpstorm_mcp_fixture is not found`. A restricted terminal read with CA and IP verification located one table and returned three bounded synthetic IDs. An earlier SQLite read-only cursor also returned two local pages from one query. | Check the effective IDE introspection scope and include the fixture schema if needed. Verify discovery, introspection and paging with the native result-set ID. |
+| #16 HTTP | Saved IDE runs reached their bound alpha and beta targets. A saved whole-file control produced one of two expected requests with exit 0 and empty output. Separate launches at the discovered `run` gutter line used each fixture environment's port as an explicit variable override. Both runs exited 0 and the server observed the first request and the carried-forward marker at each selected origin. The beta output showed both named tests start and finish. HTTP Client CLI 2026.3, build 263.7307.353, passed both assertions against both origins and exited 1 on the named negative assertion. | |
+| #19 host plugins | The pinned inspection-hook source reads `tool_input.file_path`. Codex documents a patch input with `tool_input.command`. Explicit inspection remains available through the direct or routed MCP connection. | Keep automatic hook behavior conditional on host and revision. |
+| #20 changelists | The fixture Git root and original active list held the pre-existing run-file edit. The task grouped only the two requested files and restored the original active list. Terminal diff and the unrelated file hash were preserved. | |
+| #21 languages | PHP API and PSI calls returned unsupported-language text despite transport success. Java API generation produced language-specific declarations on the isolated endpoint. Earlier Java and Kotlin PSI snippet responses were plain text trees. | Treat parsing and executing scripts as separate, language-dependent checks. |
+| #23 deployment | The bundled IDE serializer round-tripped two project-only local mappings with alpha as the configured default, automatic upload set to `Never`, and automatic upload of external edits disabled. MCP read those project files and the single externally edited fixture file. Both destination controls stayed unchanged. `PublishGroup.Upload` reported that the action was unavailable with the exact file context, including when the file was active in the fixture editor. Neither destination received the candidate. | Confirm the effective deployment configuration in a supported live IDE context, complete one authorized transfer to the intended local destination, and verify the other destination control. |
+| #24 retention | A disposable directory had one owned output, a receipt-referenced trace and an unknown file. Exact removal deleted the owned output. Both control hashes matched. | |
 
-Use an ignored probe file such as `.scratches/http-client-capability-lab.http` or `tmp/ide-capability-lab/http-client-capability-lab.http`.
+For #12, a single launch call with `waitForExit: false` returned an MCP error with no session ID, exit code, or output path. The launch outcome remained unknown. Saved configuration discovery still responded, and the existing PHP fixture run configuration matched its pre-call hash.
 
-Start with an intentionally harmless local request:
+The #15 follow-up confirmed 15 synthetic rows on the loopback MariaDB server. The terminal client verified the fixture CA and server IP, the server reported read-only mode, and the reader held a schema-scoped SELECT grant and global USAGE. PhpStorm's MCP connection test for the existing fixture data source timed out. Later project module and schema-list calls responded, and the schema list returned no schemas. Native introspection and result-set paging remain unverified. The fixture server was stopped and its task-owned files were removed.
 
-```http
-### MCP HTTP Client runpoint probe
-GET http://127.0.0.1:9/__phpstorm_mcp_http_probe__
-Accept: application/json
-```
+On an authorized existing IDE project, a separate loopback MariaDB source returned one schema marked introspected. A SELECT over generated constants timed out without a result-set ID or a matching recent query entry. The configured port had no TCP listener when checked afterward. The schema listing demonstrated available IDE metadata. Live access and paging through that source remain unverified.
 
-Run `search_file` with `includeExcluded: true`, then `open_file_in_editor` if the file is fresh or ignored.
+For #23, the installed deployment plugin registers project services whose persistent state is `WebServers` in `webServers.xml` and `PublishConfigData` in `deployment.xml`. Static inspection of the installed PHP integration found that its before-launch upload filter accepts PHP Web Page and PHP Remote Debug configurations. The fixture's PHP Console configuration is outside that filter. The documented fallback is the Project tool window's file-scoped **Deployment > Upload to** action. Verify the effective project settings, File Transfer result, and both destinations in that live context. [JetBrains upload and download files](https://www.jetbrains.com/help/phpstorm/uploading-and-downloading-files.html)
 
-Run `get_run_configurations(filePath)` and record whether a `Run/Debug HTTP Request` run point appears.
+For #22, static inspection of the installed stdio runner found that it uses `SseClientTransport` to connect to the IDE's loopback `/sse` endpoint. JetBrains documents the CLI as a way to open a folder in PhpStorm. These paths are separate from the observed direct and routed targeting checks. [JetBrains MCP client setup](https://www.jetbrains.com/help/phpstorm/mcp-server.html#manual-client-setup) · [JetBrains command-line launcher](https://www.jetbrains.com/help/phpstorm/opening-files-from-command-line.html)
 
-Run `execute_run_configuration(filePath,line)` only if the target is local and disposable. Record exit code, output shape, request history behavior, generated files, and `git status --short`.
+For #7, the installed MCP plugin descriptor registers the tool filter and disallow-list configuration as application settings. Read-only module calls used the same server to target three open projects. The probe left the current exposure settings in place.
 
-Use a local throwaway HTTP server for download or `>>!` output-path testing. Do not use remote servers, private APIs, or production data for capability sweeps.
+The active schemas describe bounded database paging and run completion. The deployment and HTTP Client behavior depends on the effective project and host settings. [JetBrains MCP server](https://www.jetbrains.com/help/phpstorm/mcp-server.html) · [JetBrains deployment](https://www.jetbrains.com/help/phpstorm/uploading-and-downloading-files.html)
 
-## Prohibited By Default
+A hand-authored `SINGLE_REQUEST` configuration pointing at `run ./probe.http` was discoverable, and the file had a gutter run point. The saved launch failed with `Cannot find HTTP Request` in the IDE log and the loopback server recorded no requests. The gutter run point and the saved configuration are separate entry points.
 
-Do not invoke these during a routine sweep:
+## Report and verification
 
-- Safe delete or generic delete.
-- Full code cleanup.
-- Composer install, update, self-update, or cache clearing.
-- Database writes, imports, exports, truncates, drops, or schema changes.
-- Docker delete or prune.
-- VCS removal or branch deletion.
-- Debug-state toggles or breakpoint removal across a real project.
+Summarize calls and outcomes with private data removed. Record unsupported tools and incomplete coverage alongside successes. Link new fixture and release evidence to the owning issue while keeping workspace paths, live credentials, raw project snippets, and private data out of the package.
 
-Use those only after explicit user approval of the exact disposable scope.
-
-## Report Format
-
-Produce a report with these sections:
-
-- Runtime snapshot.
-- Capability matrix.
-- New or changed capabilities.
-- Regressions or unreliable tools.
-- Safety findings.
-- Recommended skill changes.
-- Suggested patch plan.
-- Verification commands run.
-
-Do not edit `src/SKILL.md` or references until the user approves broad or risky guidance changes.
+Run `npm run validate` after guide changes and `npm run release:verify-assets` after preparing fresh packages. Review the exact issue acceptance conditions before marking a capability verified.

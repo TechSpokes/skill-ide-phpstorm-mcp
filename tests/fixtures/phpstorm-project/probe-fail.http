@@ -1,0 +1,8 @@
+### Deliberately failing independent control
+GET {{origin}}/marker
+
+> {%
+    client.test("Unexpected status control", function () {
+        client.assert(response.status === 418);
+    });
+%}

@@ -1,0 +1,23 @@
+### Save the marker for the selected fixture target
+GET {{origin}}/marker
+
+> {%
+    client.test("Expected target", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.target === client.variables.environment.get("expectedTarget"));
+    });
+    client.global.set("fixtureTarget", response.body.target);
+%}
+
+### Verify the target carried over to the second request
+< {%
+    request.variables.set("fixtureTarget", client.global.get("fixtureTarget"));
+%}
+GET {{origin}}/marker?previous={{fixtureTarget}}
+
+> {%
+    client.test("Expected continuation", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.previous === response.body.target);
+    });
+%}

@@ -1,11 +1,17 @@
-/* global process, Buffer */
-import fs from "node:fs";
+/* global process */
 import path from "node:path";
+import { readRelease, readRuntime, skillPath } from "./lib/release-layout.mjs";
 
-const root = process.cwd();
 const failures = [];
 const warnings = [];
-const bootstrapMode = exists(".template");
+let runtime;
+try {
+  runtime = readRuntime();
+  readRelease();
+} catch (error) {
+  console.error(`Validation failed: ${error.message}`);
+  process.exit(1);
+}
 
 function fail(message) {
   failures.push(message);
@@ -15,29 +21,21 @@ function warn(message) {
   warnings.push(message);
 }
 
-function readText(relativePath) {
-  return fs.readFileSync(path.join(root, relativePath), "utf8");
-}
-
-function exists(relativePath) {
-  return fs.existsSync(path.join(root, relativePath));
-}
-
 function parseFrontmatter(text) {
   const normalized = text.replace(/\r\n/g, "\n");
   if (!normalized.startsWith("---\n")) {
     return null;
   }
 
-  const end = normalized.indexOf("\n---", 4);
-  if (end === -1) {
+  const blockMatch = /^---\n([\s\S]+?)\n---(?:\n|$)/.exec(normalized);
+  if (!blockMatch) {
     return null;
   }
 
-  const block = normalized.slice(4, end).trim();
+  const block = blockMatch[1].trim();
   const lines = block.split("\n");
-  const data = {};
-  const types = {};
+  const data = Object.create(null);
+  const types = Object.create(null);
 
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
@@ -47,6 +45,9 @@ function parseFrontmatter(text) {
     }
 
     const key = match[1];
+    if (Object.hasOwn(data, key)) {
+      fail(`Duplicate frontmatter field '${key}'.`);
+    }
     let value = match[2].trim();
 
     if (value === ">" || value === "|") {
@@ -76,38 +77,15 @@ function parseFrontmatter(text) {
     types[key] = "string";
   }
 
-  return { data, types, keys: Object.keys(data), raw: block };
-}
-
-function walk(relativeDir) {
-  const absoluteDir = path.join(root, relativeDir);
-  if (!fs.existsSync(absoluteDir)) {
-    return [];
-  }
-
-  const files = [];
-  for (const entry of fs.readdirSync(absoluteDir, { withFileTypes: true })) {
-    const relativePath = path.join(relativeDir, entry.name);
-    if (entry.isDirectory()) {
-      files.push(...walk(relativePath));
-    } else {
-      files.push(relativePath);
-    }
-  }
-
-  return files;
+  return { data, types, keys: Object.keys(data) };
 }
 
 function validateSkill() {
-  if (!exists("src/SKILL.md")) {
-    fail("Missing src/SKILL.md.");
-    return;
-  }
-
-  const skillText = readText("src/SKILL.md");
+  const entryPoint = `${skillPath}/SKILL.md`;
+  const skillText = runtime.get("SKILL.md").toString("utf8");
   const parsed = parseFrontmatter(skillText);
   if (!parsed) {
-    fail("src/SKILL.md must start with YAML frontmatter.");
+    fail(`${entryPoint} must start with YAML frontmatter.`);
     return;
   }
 
@@ -119,11 +97,11 @@ function validateSkill() {
     if (standardFields.has(key) || vscodeFields.has(key)) {
       continue;
     }
-    warn(`src/SKILL.md has non-standard frontmatter field '${key}'. Prefer metadata for portable custom data.`);
+    warn(`${entryPoint} has non-standard frontmatter field '${key}'. Prefer metadata for portable custom data.`);
   }
 
   if (!frontmatter.name) {
-    fail("src/SKILL.md frontmatter is missing name.");
+    fail(`${entryPoint} frontmatter is missing name.`);
   } else if (frontmatter.name.length > 64) {
     fail("Skill name must be 64 characters or fewer.");
   } else if (!/^(?!.*--)[a-z0-9]+(-[a-z0-9]+)*$/.test(frontmatter.name)) {
@@ -131,7 +109,7 @@ function validateSkill() {
   }
 
   if (!frontmatter.description) {
-    fail("src/SKILL.md frontmatter is missing description.");
+    fail(`${entryPoint} frontmatter is missing description.`);
   } else if (frontmatter.description.length > 1024) {
     fail("Skill description must be 1024 characters or fewer.");
   } else {
@@ -176,20 +154,16 @@ function validateSkill() {
   if (frontmatter["argument-hint"] !== undefined && frontmatter["argument-hint"].trim().length === 0) {
     fail("argument-hint must be non-empty when provided.");
   }
-
-  if (!bootstrapMode && skillText.includes(".template/")) {
-    fail("src/SKILL.md must not reference .template/ after generation.");
-  }
 }
 
 function validateReferences() {
-  const markdownFiles = walk("src").filter((file) => file.endsWith(".md"));
   const linkPattern = /\[[^\]]+]\(([^)]+)\)/g;
 
-  for (const file of markdownFiles) {
-    const text = readText(file);
-    let match;
-    while ((match = linkPattern.exec(text)) !== null) {
+  for (const [file, bytes] of runtime) {
+    if (!file.endsWith(".md")) {
+      continue;
+    }
+    for (const match of bytes.toString("utf8").matchAll(linkPattern)) {
       const target = match[1];
       if (/^(https?:|mailto:|#)/.test(target)) {
         continue;
@@ -200,86 +174,16 @@ function validateReferences() {
         continue;
       }
 
-      const resolved = path.normalize(path.join(path.dirname(file), cleaned));
-      if (!exists(resolved)) {
-        fail(`${file} links to missing file ${target}.`);
+      const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(file), cleaned));
+      if (cleaned.startsWith("/") || !runtime.has(resolved)) {
+        fail(`${skillPath}/${file} links outside the package or to a missing file: ${target}.`);
       }
     }
-  }
-}
-
-function validateManifests() {
-  const manifestPaths = [
-    "packaging/codex-plugin/.codex-plugin/plugin.json",
-    "packaging/claude-plugin/.claude-plugin/plugin.json"
-  ];
-
-  for (const manifestPath of manifestPaths) {
-    if (!exists(manifestPath)) {
-      fail(`Missing ${manifestPath}.`);
-      continue;
-    }
-
-    try {
-      const manifest = JSON.parse(readText(manifestPath));
-      for (const key of ["name", "version", "description", "license"]) {
-        if (!manifest[key]) {
-          fail(`${manifestPath} is missing ${key}.`);
-        }
-      }
-      if (manifestPath.includes(".claude-plugin") && !manifest.displayName) {
-        fail(`${manifestPath} is missing top-level displayName.`);
-      }
-    } catch (error) {
-      fail(`${manifestPath} is not valid JSON: ${error.message}`);
-    }
-  }
-}
-
-function validateReleaseNotes() {
-  if (!exists("CHANGELOG.md")) {
-    fail("Missing CHANGELOG.md.");
-  }
-
-  if (!exists("docs/releases/README.md")) {
-    fail("Missing docs/releases/README.md.");
-  }
-}
-
-function validatePackagingBoundaries() {
-  const sourceFiles = walk("src");
-  for (const file of sourceFiles) {
-    const text = fs.readFileSync(path.join(root, file));
-    if (!bootstrapMode && text.includes(Buffer.from(".template/"))) {
-      fail(`${file} references bootstrap control files.`);
-    }
-  }
-}
-
-function validateWorkflowMode() {
-  if (bootstrapMode) {
-    if (!exists(".github/workflows/template-ci.yml")) {
-      fail("Template mode requires .github/workflows/template-ci.yml.");
-    }
-    for (const workflow of [".github/workflows/ci.yml", ".github/workflows/release-draft.yml"]) {
-      if (exists(workflow)) {
-        fail(`${workflow} should live under .template/generated/ while the repository is in template mode.`);
-      }
-    }
-    return;
-  }
-
-  if (exists(".github/workflows/template-ci.yml")) {
-    fail("Maintenance mode must remove .github/workflows/template-ci.yml.");
   }
 }
 
 validateSkill();
 validateReferences();
-validateManifests();
-validateReleaseNotes();
-validatePackagingBoundaries();
-validateWorkflowMode();
 
 if (failures.length > 0) {
   console.error("Validation failed:");

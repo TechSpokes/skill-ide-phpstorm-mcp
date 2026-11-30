@@ -1,0 +1,21 @@
+### Capture the first request marker
+GET http://127.0.0.1:{{mcpFixturePort}}/marker?previous=mcp-gutter-first
+
+> {%
+    client.test("First gutter request reached the marker", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.previous === "mcp-gutter-first");
+    });
+    client.global.set("techspokesMcpGutterContinuationFixture", response.body.target);
+%}
+
+### Carry the marker into the second request
+GET http://127.0.0.1:{{mcpFixturePort}}/marker?previous={{techspokesMcpGutterContinuationFixture}}
+
+> {%
+    client.test("Gutter continuation preserved the marker", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.previous === response.body.target);
+    });
+    client.global.clear("techspokesMcpGutterContinuationFixture");
+%}

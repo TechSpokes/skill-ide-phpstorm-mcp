@@ -20,7 +20,7 @@ For most repository installs, extract the standalone ZIP so the project contains
 
 After installation, ask your coding agent to use `phpstorm-mcp` in a project that is open in PhpStorm and connected to PhpStorm MCP.
 
-Detailed installation notes: [docs/INSTALL.md](docs/INSTALL.md).
+See the [installation guide](docs/INSTALL.md) for host-specific paths and updates.
 
 ## Why This Exists
 
@@ -32,15 +32,15 @@ PhpStorm already tracks much of that project knowledge. `phpstorm-mcp` tells age
 
 ## What It Improves
 
-- Agents start from active PhpStorm project context.
+- Agents resolve the open PhpStorm project when the task needs IDE context.
 - Runtime-sensitive work accounts for project runtimes, package managers, and interpreter differences.
 - Search combines IDE-aware context with terminal fallback.
-- Diagnostics start with PhpStorm inspections before tests or broad cleanup.
+- Code review uses relevant PhpStorm inspections when available.
 - Code symbol renames use semantic refactoring instead of text replacement when supported.
 - Tests and scripts can follow the project runtime when the IDE defines one.
 - JetBrains HTTP Client `.http` and `.rest` request files get request run-point discovery, response capture, download, environment selection, and safety guidance.
 - High-risk work stays approval-gated and scoped.
-- Validation uses more than one signal before reporting success.
+- Verification matches the task and the repository's requirements.
 
 ## Best Fit
 
@@ -52,7 +52,7 @@ It is especially useful for:
 - JavaScript, TypeScript, frontend, documentation, and tooling projects opened in PhpStorm.
 - Mature or proprietary codebases with project-specific architecture.
 - Projects with remote interpreters, Docker, WSL, SSH, Xdebug, or generated code.
-- Teams that want IDE diagnostics before terminal verification.
+- Teams that combine IDE diagnostics with project verification commands.
 
 ## Example Requests
 
@@ -78,12 +78,12 @@ Use the PhpStorm MCP skill to decide whether this task needs IDE inspections, se
 
 ## How It Works
 
-The installed skill contains one entry point and focused references.
+The installed skill contains `phpstorm-mcp/SKILL.md` and its `references/` directory. The repository keeps the canonical source in `skills/phpstorm-mcp/`.
 
-- `src/SKILL.md` tells the agent when to use PhpStorm MCP and how to route work.
-- `src/references/` contains task-specific guidance for search, inspections, quick fixes, refactoring, execution, HTTP Client request files, Composer when present, database safety, and IDE actions.
+- `SKILL.md` tells the agent when to use PhpStorm MCP and how to route work.
+- `references/` contains task-specific guidance for search, inspections, quick fixes, refactoring, execution, HTTP Client, Composer, databases, and IDE actions.
 
-The guidance is intentionally conservative. PhpStorm MCP capabilities can vary by IDE version, enabled plugins, client, and project type, so the agent refreshes live project state and validates mutations instead of assuming a fixed setup.
+PhpStorm MCP capabilities vary by IDE version, enabled plugins, client, and project type. The skill uses live project state when the task depends on it and validates changes with the applicable checks.
 
 ## Package Boundary
 

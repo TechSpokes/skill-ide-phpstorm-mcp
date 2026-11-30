@@ -4,11 +4,11 @@
 
 Maintain the TechSpokes `phpstorm-mcp` skill so future agents can use PhpStorm MCP tools effectively in PHP projects without depending on private bootstrap research.
 
-The maintenance goal is to keep `src/SKILL.md`, focused references, packaging metadata, and documentation accurate as PhpStorm, PhpStorm MCP, Composer, PHP runtimes, and IDE integrations change.
+The maintenance goal is to keep `skills/phpstorm-mcp/SKILL.md`, focused references, packaging metadata, and documentation accurate as PhpStorm, PhpStorm MCP, Composer, PHP runtimes, and IDE integrations change.
 
 ## Canonical Skill Entry Point
 
-`src/SKILL.md` is the runtime entry point. Keep it concise and action-oriented. Put detailed tool behavior, matrices, and maintenance procedures in `src/references/`.
+`skills/phpstorm-mcp/SKILL.md` is the runtime entry point. Keep detailed runtime guidance and capability matrices in `skills/phpstorm-mcp/references/`. Keep maintainer procedures and evidence in `docs/`.
 
 ## Definitions
 
@@ -27,11 +27,11 @@ The maintenance goal is to keep `src/SKILL.md`, focused references, packaging me
 ## Must-Follow Rules
 
 - Never create branches or worktrees unless the user explicitly asks for them. Work on `main` for this single-maintainer repository unless instructed otherwise by the user and the user has explicitly approved a branch or worktree.
-- Preserve `src/SKILL.md` as the canonical runtime skill entry point.
+- Preserve `skills/phpstorm-mcp/SKILL.md` as the canonical runtime skill entry point.
 - Keep local paths, local database credentials, and raw research logs out of released skill content.
 - Treat `.intake/` as maintainer source evidence, not as runtime skill guidance.
 - Exclude `.intake`, private research folders, `.template`, `tmp`, `dist`, `.git`, `.idea`, `.github`, `docs`, and `node_modules` from release artifacts.
-- Prefer focused reference files over expanding `src/SKILL.md` with long detail.
+- Prefer focused reference files over expanding `skills/phpstorm-mcp/SKILL.md` with long detail.
 - Update packaging manifests when the skill name, version, description, or repository identity changes.
 - Update `CHANGELOG.md` and `docs/releases/` for release-relevant changes.
 - Validate after changes with `npm run validate`.
@@ -46,7 +46,7 @@ When changing safety guidance, update the relevant reference and `docs/MAINTENAN
 
 When updating references, keep each file focused on one decision area. Avoid duplicating full matrices across files.
 
-When processing `.intake/`, transform durable findings into `src/` or `docs/`. Do not copy raw notes, credentials, proprietary examples, or local paths into the released skill.
+When processing `.intake/`, transform durable findings into `skills/phpstorm-mcp/` or `docs/`. Do not copy raw notes, credentials, proprietary examples, or local paths into the released skill.
 
 When maintenance reveals a defect or missing safeguard in the base template, capture the local note under `.skill-template-feedback/`. Do not copy local feedback notes into release packages. Route durable fixes upstream to `TechSpokes/skill-base-template` when they should benefit future generated skill repositories.
 
@@ -61,10 +61,10 @@ npm run validate
 Run a packaging smoke test before release:
 
 ```bash
-npm run package -- v0.0.0
+npm run package
 ```
 
-Use the intended release tag instead of `v0.0.0` when cutting a real release.
+The package command defaults to the prepared version in `package.json`. Verify packages with `npm run release:verify-assets`.
 
 ## Release Rules
 
