@@ -45,21 +45,23 @@ jobs:
           node scripts/verify-skill-install.mjs "$install_root" local
 
       - name: Package smoke test
+        id: package-smoke
         shell: bash
         run: |
           set -euo pipefail
           tag="v$(node -p 'require("./package.json").version')"
-          npm run package -- "$tag" dist/assets
-          npm run release:verify-assets -- "$tag" dist/assets
+          npm run package
+          npm run release:verify-assets
+          python3 scripts/verify-installer-layout.py "$tag" "dist/assets/$tag"
           npm run package -- "$tag" "$RUNNER_TEMP/package-rebuild"
-          diff -r dist/assets "$RUNNER_TEMP/package-rebuild"
-          for archive in dist/assets/*.zip; do unzip -tq "$archive"; done
+          diff -r "dist/assets/$tag" "$RUNNER_TEMP/package-rebuild"
+          printf 'directory=dist/assets/%s\n' "$tag" >> "$GITHUB_OUTPUT"
 
       - name: Upload verified installers
         uses: actions/upload-artifact@v7
         with:
           name: phpstorm-mcp-installers
-          path: dist/assets/
+          path: ${{ steps.package-smoke.outputs.directory }}
           if-no-files-found: error
           compression-level: 0
 

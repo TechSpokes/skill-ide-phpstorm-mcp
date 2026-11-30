@@ -22,8 +22,10 @@ For HTTP request files, verify the bound environment, exact request scope, and o
 | --- | --- |
 | `exitCode: 0` | The process completed successfully at the exit-code level |
 | Nonzero `exitCode` | The process completed with a failure status |
-| Missing `exitCode` after `waitForExit: false` | Start observed, completion pending |
-| Missing `exitCode` after waiting | Completion unobserved within the tool's wait |
-| Launch error or transport failure | Inspect the returned failure and check ownership before retrying |
+| Successful launch receipt without `exitCode` after `waitForExit: false` | Start observed, completion pending |
+| Successful launch receipt without `exitCode` after waiting | Completion unobserved within the tool's wait |
+| Launch error or missing receipt | Launch state unknown unless the tool explicitly confirms failure to start |
 
-A timed wait can return while the process continues. `waitForExit: false` ignores `timeout`. Preserve the returned `sessionId` and any authorized `fullOutputPath`; the latter can still grow while the run is alive. Use available IDE run evidence to reconcile state or use an owned terminal process when deterministic waiting is required. Verify expected output and the exit status. Avoid a duplicate run while the first may still be active.
+A timed wait can return while the process continues. `waitForExit: false` ignores `timeout`. Preserve the returned `sessionId` and any authorized `fullOutputPath`. The output file may still grow while the run is alive.
+
+Use available IDE evidence to resolve an unknown launch before retrying through the IDE or terminal. Choose an owned terminal process when deterministic waiting is required. Verify expected output and the exit status.

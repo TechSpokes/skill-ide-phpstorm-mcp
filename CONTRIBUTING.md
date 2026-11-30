@@ -21,7 +21,7 @@ Changes should land through a pull request that passes the `Validate skill packa
 - Read `AGENTS.md`.
 - Read `skills/phpstorm-mcp/SKILL.md`.
 - Run `npm run validate`.
-- Run `npm run package` when changing packaging or release behavior.
+- Run `npm run package` and `npm run release:verify-assets` when changing packaging or release behavior.
 
 ## Evidence Standard
 

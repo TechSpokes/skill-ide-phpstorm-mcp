@@ -8,7 +8,7 @@ The maintenance goal is to keep `skills/phpstorm-mcp/SKILL.md`, focused referenc
 
 ## Canonical Skill Entry Point
 
-`skills/phpstorm-mcp/SKILL.md` is the runtime entry point. Keep it concise and action-oriented. Put detailed tool behavior, matrices, and maintenance procedures in `skills/phpstorm-mcp/references/`.
+`skills/phpstorm-mcp/SKILL.md` is the runtime entry point. Keep detailed runtime guidance and capability matrices in `skills/phpstorm-mcp/references/`. Keep maintainer procedures and evidence in `docs/`.
 
 ## Definitions
 

@@ -52,7 +52,9 @@ Check `gh skill --help` on the installed CLI. Once v2.0.0 or later is published 
 
 The old source entry point was `src/SKILL.md`. In a disposable v1.4.0 installation, GitHub CLI used `src` as both the install selector and folder name, and recorded `github-path: src`. The updater matches this recorded path. A dry run can report the old copy up to date when it does not find that path in the release.
 
-Before replacement, inspect the installed `SKILL.md` for its source repository, ref, tree and path. Confirm the exact destination and review local edits or extra files. Install the intended tag or latest release into a fresh staging directory with `--dir`, verify the new `phpstorm-mcp/` folder and its `skills/phpstorm-mcp` provenance, then move the old approved copy aside and place the new skill in the intended scope. Preserve local changes for review. Reserve `--force` for explicit recovery after inspecting what would be overwritten.
+Before replacement, inspect the installed `SKILL.md` for its source repository, ref, tree and path. Confirm the destination and preserve local edits before moving the approved old copy aside. Reserve `--force` for explicit recovery after inspecting the files it would overwrite.
+
+For an isolated GitHub CLI staging install, use a disposable user profile as well as `--dir`. Remote installs can update the user-level `~/.agents/.skill-lock.json` even when `--dir` points to a temporary directory. Verify the staged folder and its `skills/phpstorm-mcp` provenance before replacing the live installation. [GitHub CLI installer](https://github.com/cli/cli/blob/v2.105.0/internal/skills/installer/installer.go#L75-L81) · [GitHub CLI lockfile](https://github.com/cli/cli/blob/v2.105.0/internal/skills/lockfile/lockfile.go#L42-L48)
 
 ## Codex Plugin
 
@@ -93,11 +95,13 @@ Install the whole ZIP or extracted plugin directory according to your host's plu
 | Host | Update path |
 | --- | --- |
 | ChatGPT workspace | Admin imports the GitHub marketplace. Daily sync or Sync now reads its configured source. |
-| Local Codex | Add a Git marketplace and use `codex plugin marketplace upgrade` to refresh it. |
-| Claude Code | Install from a Git marketplace and enable its optional automatic updates or use `claude plugin update`. |
+| Local Codex | Refresh this Git marketplace with `codex plugin marketplace upgrade techspokes-phpstorm`. |
+| Claude Code | Enable automatic updates or use `claude plugin update phpstorm-mcp@techspokes-phpstorm`. |
 | Managed Claude | Use an eligible private or internal synced marketplace or an authorized workspace version upload. |
 
-An eligible OpenAI workspace can migrate its same-name archive upload to the repository by setting its existing `pluginId` in the approved catalog entry. Confirm the host's required permissions and verify a version change on a test installation before rollout. ZIP users can use the host's own upload or replacement controls. [ChatGPT Git sync](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github) · [Codex plugin commands](https://learn.chatgpt.com/docs/developer-commands#codex-plugin-marketplace) · [Claude Code updates](https://code.claude.com/docs/en/plugins/install#keep-plugins-updated) · [Claude organization marketplaces](https://support.claude.com/en/articles/13837433-manage-plugins-for-your-organization)
+An eligible OpenAI workspace can migrate its same-name archive upload to the repository by setting its existing `pluginId` in the approved catalog entry. After migration, update that plugin through GitHub sync. Confirm the host's required permissions and verify a version change on a test installation before rollout. [ChatGPT Git sync](https://help.openai.com/en/articles/20001504-importing-and-syncing-plugin-marketplaces-from-github)
+
+For other ZIP installations, use the host's upload or replacement controls. [Codex plugin commands](https://learn.chatgpt.com/docs/developer-commands#codex-plugin-marketplace) · [Claude Code updates](https://code.claude.com/docs/en/plugins/install#keep-plugins-updated) · [Claude organization marketplaces](https://support.claude.com/en/articles/13837433-manage-plugins-for-your-organization)
 
 ## After Installation
 
@@ -125,6 +129,7 @@ Package locally with:
 
 ```bash
 npm run package -- vX.Y.Z
+npm run release:verify-assets -- vX.Y.Z
 ```
 
 When testing a local source install, specify `./skills/phpstorm-mcp` as the source directory with `--from-local` and use a disposable destination. Repository-wide discovery can find old generated copies under local staging directories. Use a clean checkout for a repository-wide publishing dry run.

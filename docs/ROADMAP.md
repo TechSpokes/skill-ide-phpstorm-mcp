@@ -82,7 +82,7 @@ Each phase must pass `npm run validate`.
 
 Phases that touch packaging, manifests, CI, release workflow, or release docs must also pass `npm run package`.
 
-Before cutting a real release, run `npm run package -- vX.Y.Z` with the intended tag and verify the three expected ZIP files under `dist/assets/`.
+Follow the current [release verification commands](RELEASING.md#validation) for versioned installer outputs.
 
 ## Implementation Status
 

@@ -67,9 +67,9 @@ jobs:
           gh skill publish --dry-run
           npm run package -- "$TAG" dist/assets
           npm run release:verify-assets -- "$TAG" dist/assets
+          python3 scripts/verify-installer-layout.py "$TAG" dist/assets
           npm run package -- "$TAG" "$RUNNER_TEMP/package-rebuild"
           diff -r dist/assets "$RUNNER_TEMP/package-rebuild"
-          for archive in dist/assets/*.zip; do unzip -tq "$archive"; done
           install_root="$(mktemp -d)"
           gh skill install "$GITHUB_REPOSITORY" phpstorm-mcp --pin "refs/tags/$TAG" --dir "$install_root"
           node scripts/verify-skill-install.mjs "$install_root" pinned "$TAG"

@@ -142,7 +142,9 @@ gh api repos/TechSpokes/skill-ide-phpstorm-mcp/rulesets
 
 ## Continuous Integration
 
-`.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and manual dispatch. It checks GitHub CLI discovery and installs the canonical skill into a fresh directory using `--from-local`. It verifies the installed instructions, activation fields, references, and recorded source path. CI also builds the prepared version twice, compares the bytes, verifies the exact asset set and checks each ZIP independently. Review the installers and marketplace source in the CI artifacts for the reviewed commit.
+`.github/workflows/ci.yml` runs on pull requests, pushes to `main`, and manual dispatch. It checks GitHub CLI discovery and verifies a local installation with its activation fields, references, and recorded source path.
+
+CI builds the prepared version twice and compares the output bytes. Its independent ZIP check verifies the entry paths and payloads against the reviewed Git index. Review the installers and marketplace source in the CI artifacts for the reviewed commit.
 
 ## Known IDE Inspection
 
@@ -174,12 +176,15 @@ Build and verify the prepared version with Node 22.2 or later.
 npm run validate
 npm run package -- vX.Y.Z
 npm run release:verify-assets -- vX.Y.Z
+python3 scripts/verify-installer-layout.py vX.Y.Z dist/assets/vX.Y.Z
 gh skill publish --dry-run
 ```
 
 Run the GitHub CLI check in a clean checkout without generated skill trees. GitHub CLI can discover ignored staging copies even when `git status` reports a clean checkout. If retained staging copies are present, export the reviewed commit into an empty directory and run `gh skill publish --dry-run <export-directory>`.
 
 The local default is `dist/assets/vX.Y.Z/` so older outputs can coexist. Use `npm run package -- vX.Y.Z <new-assets-directory>` for a separate build. Keep each verification directory limited to assets from one version.
+
+Run the layout check with Python 3.9 or later from a clean checkout or with the intended source bytes staged in Git.
 
 Expected assets:
 
@@ -192,9 +197,11 @@ Expected assets:
 
 After authorized tag creation, dispatch `Draft Release` from the reviewed `main` commit with the existing tag. The workflow requires the tag to resolve to its own source commit. It verifies package metadata and bytes, performs an isolated exact-tag installation, and attests all three ZIPs. It uploads only the expected assets and reads them back before the draft is ready for review.
 
-Review the draft and readback before publishing. An existing draft can be resumed when its assets match the verified bytes. The workflow refuses a published release or differing existing assets. If asset bytes differ, investigate the exact tag and draft before any maintainer-authorized repair.
+Review the draft and readback before publishing. Resume an existing draft only when its title, release notes, and existing assets match the verified inputs. Confirm that release immutability is enabled before publication. [GitHub immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases)
 
-After publication, check the `Verify Published Release` job. It verifies the uploaded assets and attestations, checks the latest tag, and installs the skill from the public versionless repository reference. It records the legacy dry run or performs a standard-layout update when the prior public release has a changed standard-layout tree. Keep the ordinary update test for the next release with different runtime bytes when the first release lacks a suitable prior standard-layout version.
+After publication, check the `Verify Published Release` job. It confirms the latest release is immutable, verifies uploaded assets and attestations, and installs the skill from the public versionless repository reference.
+
+The job records the legacy dry run for the first standard-layout release. On the next release with a changed standard-layout tree, it seeds a pinned copy from the prior tag and tests `--unpin` to the latest release. Keep a normal update from an already-versionless copy as a follow-up for the next changed release.
 
 Use the repository workflow as the release authority. Use `gh skill publish --dry-run` only for source validation. Review marketplace rollout separately using [installation and updates](INSTALL.md#marketplace-installation-and-updates).
 
